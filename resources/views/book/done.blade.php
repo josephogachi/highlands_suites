@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('robots', 'noindex,nofollow')
 @section('title', 'Booking '.$b->reference.' | '.$hotel['name'])
 @section('content')
 <section class="sec"><div class="wrap sum-one">
