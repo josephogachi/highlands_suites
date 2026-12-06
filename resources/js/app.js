@@ -43,4 +43,24 @@
       card.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; });
     });
   }
+
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-lightbox]')),
+      box = document.getElementById('lightbox'), at = 0;
+  if (box && items.length) {
+    var img = box.querySelector('img'), cap = box.querySelector('figcaption');
+    var show = function (i) {
+      at = (i + items.length) % items.length;
+      img.src = items[at].dataset.full; img.alt = items[at].dataset.caption || '';
+      cap.textContent = items[at].dataset.caption || '';
+    };
+    items.forEach(function (el, i) { el.addEventListener('click', function () { show(i); box.showModal(); }); });
+    box.querySelector('.lb-close').addEventListener('click', function () { box.close(); });
+    box.querySelector('.lb-prev').addEventListener('click', function () { show(at - 1); });
+    box.querySelector('.lb-next').addEventListener('click', function () { show(at + 1); });
+    box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+  }
 })();
