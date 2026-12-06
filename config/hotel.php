@@ -13,6 +13,7 @@ return [
     ],
     'currency'    => 'kes', // Stripe currency code. Must be one your Stripe account can charge.
     'mpesa_callback_base' => env('MPESA_CALLBACK_BASE'), // Public https address Safaricom can reach. Only needed when testing locally.
+    'paypal_kes_per_usd' => env('PAYPAL_KES_PER_USD'), // PayPal cannot charge KES. Set today's rate in .env, for example 129.
     'booking_url' => env('BOOKING_COM_URL', 'https://www.booking.com/'),
     // Seed data only, used once by `php artisan db:seed`. After that rooms are managed in the admin.
     // Sizes, beds and features are placeholders.
