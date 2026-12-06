@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PayPalController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,3 +26,5 @@ Route::get('/booking/{reference}/status', [MpesaController::class, 'status'])->m
 // Called by Safaricom's servers, so it has no CSRF token. The secret in the URL protects it instead.
 Route::post('/webhooks/mpesa/{token}', [MpesaController::class, 'callback'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])->name('webhooks.mpesa');
+Route::post('/booking/{reference}/pay/paypal', [PayPalController::class, 'pay'])->middleware('throttle:10,1')->name('pay.paypal');
+Route::get('/booking/{reference}/paypal/return', [PayPalController::class, 'return'])->name('paypal.return');
