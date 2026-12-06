@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         foreach (config('hotel.rooms') as $i => $r) {
-            Room::updateOrCreate(['slug' => $r['slug']], $r + ['sort_order' => $i]);
+            Room::updateOrCreate(['slug' => $r['slug']], \Illuminate\Support\Arr::except($r, ['photos']) + ['sort_order' => $i]);
         }
 
         foreach ([
