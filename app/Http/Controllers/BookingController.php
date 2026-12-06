@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\PaymentSetting;
 use App\Models\Room;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,6 +79,12 @@ class BookingController extends Controller
 
     public function show(string $reference)
     {
-        return view('book.done', ['hotel' => config('hotel'), 'b' => Booking::with('room')->where('reference', $reference)->firstOrFail()]);
+        $pay = PaymentSetting::current();
+
+        return view('book.done', [
+            'hotel'  => config('hotel'),
+            'b'      => Booking::with('room')->where('reference', $reference)->firstOrFail(),
+            'stripe' => $pay->stripe_enabled && filled($pay->stripe_secret),
+        ]);
     }
 }
