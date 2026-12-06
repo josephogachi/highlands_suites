@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
@@ -19,3 +20,8 @@ Route::post('/booking/{reference}/pay/stripe', [PaymentController::class, 'strip
 // Called by Stripe's servers, so it has no CSRF token. The signature check protects it instead.
 Route::post('/webhooks/stripe', [PaymentController::class, 'stripeWebhook'])
     ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])->name('webhooks.stripe');
+Route::post('/booking/{reference}/pay/mpesa', [MpesaController::class, 'pay'])->middleware('throttle:6,1')->name('pay.mpesa');
+Route::get('/booking/{reference}/status', [MpesaController::class, 'status'])->middleware('throttle:60,1')->name('mpesa.status');
+// Called by Safaricom's servers, so it has no CSRF token. The secret in the URL protects it instead.
+Route::post('/webhooks/mpesa/{token}', [MpesaController::class, 'callback'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])->name('webhooks.mpesa');
