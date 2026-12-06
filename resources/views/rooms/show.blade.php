@@ -18,7 +18,7 @@
       @foreach ($room['features'] as $f)<li>{{ $f }}</li>@endforeach
     </ul>
     <p class="suite-price">{{ $room['price'] ? 'From KES '.number_format($room['price']).' a night' : 'Rate on request' }}</p>
-    <a href="{{ route('home') }}#book" class="btn">Check dates</a>
+    <a href="{{ route('home') }}#search" class="btn">Check dates</a>
   </div>
   <div class="suite-photos">
     @php $photos = collect($room->photos ?? [])->filter(fn ($p) => Storage::disk('public')->exists($p)); @endphp
