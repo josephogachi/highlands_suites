@@ -17,7 +17,8 @@
 
 <section class="search-wrap" id="search">
   <div class="wrap">
-    <form class="search" action="{{ route('book') }}" method="get">
+    @if ($errors->any())<p class="ok err">{{ $errors->first() }}</p>@endif
+    <form class="search" action="{{ route('book.search') }}" method="get">
       <label>Check-in<input type="date" name="checkin" id="checkin" required min="{{ now()->toDateString() }}"></label>
       <label>Check-out<input type="date" name="checkout" id="checkout" required min="{{ now()->addDay()->toDateString() }}"></label>
       <label>Guests<input type="number" name="guests" value="2" min="1" max="6" required></label>
