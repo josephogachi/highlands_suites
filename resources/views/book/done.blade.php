@@ -6,10 +6,12 @@
 
   @if ($b->payment_status === 'paid')
     <p class="ok">Payment received. Your reference is <b>{{ $b->reference }}</b>. Please keep it for check-in.</p>
+  @elseif (request('mpesa'))
+    <p class="ok">Check your phone and enter your M-Pesa PIN. This page updates by itself. Your reference is <b>{{ $b->reference }}</b>.</p>
   @elseif (request('paid'))
     <p class="ok">Thank you. We are confirming your payment, so refresh this page in a moment. Your reference is <b>{{ $b->reference }}</b>.</p>
   @else
-    <p class="ok">Your reference is <b>{{ $b->reference }}</b>. @if($stripe) Pay now to confirm your apartment. @else We will contact you at {{ $b->email }} to confirm and arrange payment. @endif</p>
+    <p class="ok">Your reference is <b>{{ $b->reference }}</b>. @if($stripe || $mpesa) Pay now to confirm your apartment. @else We will contact you at {{ $b->email }} to confirm and arrange payment. @endif</p>
   @endif
 
   <dl class="reach">
@@ -18,10 +20,35 @@
     <div><dt>Total</dt><dd>KES {{ number_format($b->total) }}</dd></div>
   </dl>
 
-  @if ($stripe && $b->payment_status !== 'paid' && $b->status !== 'cancelled')
-    <form method="post" action="{{ route('pay.stripe', $b->reference) }}">@csrf
-      <button class="btn btn-dark">Pay with card</button>
-    </form>
+  @error('phone')<p class="ok err">{{ $message }}</p>@enderror
+  @if (($stripe || $mpesa) && $b->payment_status !== 'paid' && $b->status !== 'cancelled')
+    <div class="pay-opts">
+      @if ($mpesa)
+        <form method="post" action="{{ route('pay.mpesa', $b->reference) }}" class="enq">@csrf
+          <label>M-Pesa number<input name="phone" value="{{ old('phone', $b->phone) }}" inputmode="tel" required></label>
+          <button class="btn btn-dark">Pay with M-Pesa</button>
+        </form>
+      @endif
+      @if ($stripe)
+        <form method="post" action="{{ route('pay.stripe', $b->reference) }}" class="enq">@csrf
+          <p>Visa, Mastercard and other cards.</p>
+          <button class="btn btn-dark">Pay with card</button>
+        </form>
+      @endif
+    </div>
+  @endif
+
+  @if (request('mpesa') && $b->payment_status !== 'paid')
+    <script>
+      (function () {
+        var t = setInterval(function () {
+          fetch("{{ route('mpesa.status', $b->reference) }}").then(function (r) { return r.json(); }).then(function (d) {
+            if (d.paid) { clearInterval(t); location.href = "{{ route('booking.show', $b->reference) }}"; }
+          });
+        }, 4000);
+        setTimeout(function () { clearInterval(t); }, 180000);
+      })();
+    </script>
   @endif
 </div></section>
 @endsection
