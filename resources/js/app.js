@@ -26,4 +26,21 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) video.pause();
     else if (video.play) video.play().catch(function () {});
   }
+
+  document.querySelectorAll('[data-rail]').forEach(function (rail) {
+    var arrows = rail.parentNode.querySelectorAll('.arrows button');
+    arrows.forEach(function (b) {
+      b.addEventListener('click', function () {
+        rail.scrollBy({ left: b.dataset.dir * rail.clientWidth * 0.8, behavior: 'smooth' });
+      });
+    });
+  });
+
+  if (window.matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('.rmedia video').forEach(function (v) {
+      var card = v.closest('.rcard');
+      card.addEventListener('mouseenter', function () { v.play().catch(function () {}); });
+      card.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; });
+    });
+  }
 })();
