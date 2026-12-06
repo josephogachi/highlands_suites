@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -14,3 +15,7 @@ Route::get('/book/{room:slug}', [BookingController::class, 'create'])->name('boo
 Route::post('/book/{room:slug}', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('book.store');
 Route::get('/booking/{reference}', [BookingController::class, 'show'])->name('booking.show');
 Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
+Route::post('/booking/{reference}/pay/stripe', [PaymentController::class, 'stripe'])->middleware('throttle:10,1')->name('pay.stripe');
+// Called by Stripe's servers, so it has no CSRF token. The signature check protects it instead.
+Route::post('/webhooks/stripe', [PaymentController::class, 'stripeWebhook'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])->name('webhooks.stripe');
