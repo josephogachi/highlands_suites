@@ -5,6 +5,8 @@ return [
     'tagline'     => 'Furnished and serviced apartments',
     'phone'       => '+254 000 000 000',
     'email'       => 'stay@highlandssuites.com',
+    'address'     => '', // Street address, shown on the contact page.
+    'map_embed'   => '', // Google Maps > Share > Embed a map: paste only the src="..." address.
     'booking_url' => env('BOOKING_COM_URL', 'https://www.booking.com/'),
     // Rooms below are only used to seed the database once. After that they are managed in the admin.
     // Replace room names, sizes, features and prices with the real ones.
