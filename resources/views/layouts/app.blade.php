@@ -1,12 +1,16 @@
 <!doctype html>
+@php $hotel ??= config('hotel'); @endphp
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', $hotel['name'].' | '.$hotel['tagline'])</title>
 <meta name="description" content="@yield('description', 'Furnished, serviced apartments with a rooftop pool, sky lounge, gym and restaurant. Book direct or on Booking.com.')">
+<meta name="robots" content="@yield('robots', 'index,follow')">
 <link rel="canonical" href="{{ url()->current() }}">
-<meta property="og:title" content="{{ $hotel['name'] }}">
+<meta property="og:title" content="@yield('title', $hotel['name'].' | '.$hotel['tagline'])">
+<meta property="og:description" content="@yield('description', $hotel['tagline'])">
+<meta property="og:image" content="@yield('og_image', asset('images/logo.png'))">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ url()->current() }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,8 +18,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <script type="application/ld+json">
-{!! json_encode(['@context'=>'https://schema.org','@type'=>'Hotel','name'=>$hotel['name'],'telephone'=>$hotel['phone'],'email'=>$hotel['email'],'url'=>url('/')], JSON_UNESCAPED_SLASHES) !!}
+{!! json_encode([
+  '@context' => 'https://schema.org', '@type' => 'Hotel', 'name' => $hotel['name'], 'telephone' => $hotel['phone'],
+  'email' => $hotel['email'], 'url' => url('/'), 'image' => asset('images/logo.png'),
+  'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'PQ3R+X55, Chania Ave', 'addressLocality' => 'Nairobi', 'addressCountry' => 'KE'],
+  'sameAs' => ($channels ?? collect())->pluck('url')->filter()->values(),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
+@stack('head')
 </head>
 <body>
 <div class="loader" id="loader" aria-hidden="true"><div class="loader-arch"><span></span></div></div>
