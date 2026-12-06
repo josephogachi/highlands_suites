@@ -197,3 +197,11 @@ body.menu-open::after{content:"";position:fixed;inset:0;background:rgba(20,10,8,
 @media(max-width:1000px){.foot-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.foot-grid{grid-template-columns:1fr;gap:2rem}.pay{grid-auto-flow:row}}
 .dirs{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem}
+/* booking */
+.ul{text-decoration:underline}.err{background:#fdecea;color:#8c1d18;margin-bottom:1rem}
+.bk-list{display:grid;gap:.9rem}
+.bk-row{display:grid;grid-template-columns:1fr auto auto;gap:1.5rem;align-items:center;border:1px solid var(--line);border-radius:10px;padding:1.1rem 1.25rem}
+.bk-row h3{font-size:1.2rem}.bk-price{text-align:right;display:grid}.bk-price b{font-size:1.15rem}.bk-price small{color:var(--mute)}
+.sum{border:1px solid var(--line);border-radius:10px;padding:1.5rem;position:sticky;top:110px}.sum h2{font-size:1.4rem;margin-bottom:1rem}
+.sum-one{max-width:640px}.sum-one .ok{margin-bottom:1.5rem}
+@media(max-width:820px){.bk-row{grid-template-columns:1fr auto}.bk-row .btn{grid-column:1/-1;text-align:center}.sum{position:static}}
