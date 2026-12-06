@@ -11,7 +11,7 @@
   @elseif (request('paid'))
     <p class="ok">Thank you. We are confirming your payment, so refresh this page in a moment. Your reference is <b>{{ $b->reference }}</b>.</p>
   @else
-    <p class="ok">Your reference is <b>{{ $b->reference }}</b>. @if($stripe || $mpesa) Pay now to confirm your apartment. @else We will contact you at {{ $b->email }} to confirm and arrange payment. @endif</p>
+    <p class="ok">Your reference is <b>{{ $b->reference }}</b>. @if($stripe || $mpesa || $paypal) Pay now to confirm your apartment. @else We will contact you at {{ $b->email }} to confirm and arrange payment. @endif</p>
   @endif
 
   <dl class="reach">
@@ -21,7 +21,8 @@
   </dl>
 
   @error('phone')<p class="ok err">{{ $message }}</p>@enderror
-  @if (($stripe || $mpesa) && $b->payment_status !== 'paid' && $b->status !== 'cancelled')
+  @error('paypal')<p class="ok err">{{ $message }}</p>@enderror
+  @if (($stripe || $mpesa || $paypal) && $b->payment_status !== 'paid' && $b->status !== 'cancelled')
     <div class="pay-opts">
       @if ($mpesa)
         <form method="post" action="{{ route('pay.mpesa', $b->reference) }}" class="enq">@csrf
@@ -33,6 +34,12 @@
         <form method="post" action="{{ route('pay.stripe', $b->reference) }}" class="enq">@csrf
           <p>Visa, Mastercard and other cards.</p>
           <button class="btn btn-dark">Pay with card</button>
+        </form>
+      @endif
+      @if ($paypal)
+        <form method="post" action="{{ route('pay.paypal', $b->reference) }}" class="enq">@csrf
+          <p>PayPal charges in US dollars: about USD {{ $paypal }}.</p>
+          <button class="btn btn-dark">Pay with PayPal</button>
         </form>
       @endif
     </div>
