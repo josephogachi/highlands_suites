@@ -35,7 +35,7 @@
       <a href="{{ route('home') }}#rooms">Rooms</a>
       <a href="{{ route('home') }}#amenities">Amenities</a>
       <a href="{{ route('gallery') }}">Gallery</a>
-      <a href="{{ route('home') }}#search">Rates</a>
+      <a href="{{ route('contact') }}">Contact</a>
       <div class="menu-btns">
         <a href="{{ $hotel['booking_url'] }}" class="btn btn-line" target="_blank" rel="noopener">Booking.com</a>
         <a href="{{ route('home') }}#search" class="btn">Book now</a>
@@ -49,7 +49,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <p>{{ $hotel['name'] }}</p>
-    <p>{{ $hotel['phone'] }}<br>{{ $hotel['email'] }}</p>
+    <p>{{ $hotel['phone'] }}<br>{{ $hotel['email'] }}@if($hotel['address'])<br>{{ $hotel['address'] }}@endif</p>
   </div>
 </footer>
 </body>
