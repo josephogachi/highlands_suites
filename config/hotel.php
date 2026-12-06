@@ -4,9 +4,13 @@ return [
     'name'        => 'Highlands Suites',
     'tagline'     => 'Furnished and serviced apartments',
     'phone'       => '+254 000 000 000',
-    'email'       => 'stay@highlandssuites.com',
-    'address'     => '', // Street address, shown on the contact page.
-    'map_embed'   => '', // Google Maps > Share > Embed a map: paste only the src="..." address.
+    'email'       => 'info@highlandssuites.com', // Receives website enquiries. Replace with your real address.
+    'address'     => 'Highlands Suites, PQ3R+X55, Chania Ave, Nairobi', // Drives the contact map and directions.
+    'emails'      => [ // Shown on the contact page. Replace with your real addresses.
+        'Reservations'     => 'reservations@highlandssuites.com',
+        'Manager'          => 'manager@highlandssuites.com',
+        'General enquiries' => 'info@highlandssuites.com',
+    ],
     'booking_url' => env('BOOKING_COM_URL', 'https://www.booking.com/'),
     // Seed data only, used once by `php artisan db:seed`. After that rooms are managed in the admin.
     // Sizes, beds and features are placeholders.
