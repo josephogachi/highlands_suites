@@ -2,6 +2,19 @@
 
 @section('title', $room['name'].' | '.$hotel['name'])
 @section('description', $room['about'])
+@php $ogPhoto = collect($room->photos ?? [])->first(fn ($p) => Storage::disk('public')->exists($p)); @endphp
+@if ($ogPhoto)@section('og_image', url(Storage::url($ogPhoto)))@endif
+@push('head')
+<script type="application/ld+json">
+{!! json_encode(array_filter([
+  '@context' => 'https://schema.org', '@type' => 'HotelRoom', 'name' => $room['name'], 'description' => $room['about'],
+  'url' => url()->current(),
+  'occupancy' => ['@type' => 'QuantitativeValue', 'maxValue' => (int) $room['sleeps']],
+  'floorSize' => (int) $room['size'] ? ['@type' => 'QuantitativeValue', 'value' => (int) $room['size'], 'unitCode' => 'MTK'] : null,
+  'image' => $ogPhoto ? url(Storage::url($ogPhoto)) : null,
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
 
 @section('content')
 <article class="suite">
