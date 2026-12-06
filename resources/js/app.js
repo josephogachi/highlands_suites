@@ -1,21 +1,29 @@
 (function () {
-  var root = document.documentElement, hero = document.getElementById('top'),
-      clock = document.getElementById('clock'), loader = document.getElementById('loader');
+  var body = document.body, loader = document.getElementById('loader'),
+      burger = document.getElementById('burger'), video = document.querySelector('.hero-video');
 
   window.addEventListener('load', function () {
-    setTimeout(function () { loader.classList.add('done'); }, 1500);
+    setTimeout(function () { loader.classList.add('done'); }, 1200);
   });
 
-  function frame() {
-    var max = hero.offsetHeight - window.innerHeight,
-        t = Math.min(Math.max(window.scrollY / max, 0), 1),
-        mins = Math.round((6 + t * 15) * 60), h = Math.floor(mins / 60), m = mins % 60;
-    root.style.setProperty('--sky', t.toFixed(3));
-    clock.textContent = ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm');
+  function setMenu(open) {
+    body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', open);
   }
-  var ticking = false;
-  window.addEventListener('scroll', function () {
-    if (!ticking) { ticking = true; requestAnimationFrame(function () { frame(); ticking = false; }); }
-  }, { passive: true });
-  frame();
+  burger.addEventListener('click', function () { setMenu(!body.classList.contains('menu-open')); });
+  document.querySelectorAll('#menu a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', function () { if (window.innerWidth > 820) setMenu(false); });
+
+  var cin = document.getElementById('checkin'), cout = document.getElementById('checkout');
+  if (cin && cout) cin.addEventListener('change', function () {
+    var d = new Date(cin.value); d.setDate(d.getDate() + 1);
+    cout.min = d.toISOString().slice(0, 10);
+    if (cout.value && cout.value < cout.min) cout.value = cout.min;
+  });
+
+  if (video) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) video.pause();
+    else if (video.play) video.play().catch(function () {});
+  }
 })();
