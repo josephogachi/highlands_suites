@@ -85,6 +85,7 @@ class BookingController extends Controller
             'hotel'  => config('hotel'),
             'b'      => Booking::with('room')->where('reference', $reference)->firstOrFail(),
             'stripe' => $pay->stripe_enabled && filled($pay->stripe_secret),
+            'mpesa'  => $pay->mpesa_enabled && filled($pay->mpesa_consumer_key) && filled($pay->mpesa_shortcode),
         ]);
     }
 }
