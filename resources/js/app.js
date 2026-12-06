@@ -2,9 +2,10 @@
   var body = document.body, loader = document.getElementById('loader'),
       burger = document.getElementById('burger'), video = document.querySelector('.hero-video');
 
-  window.addEventListener('load', function () {
-    setTimeout(function () { loader.classList.add('done'); }, 1200);
-  });
+  // Hide the loader shortly after the page loads, and never keep visitors waiting more than 3.5 seconds.
+  var hideLoader = function () { loader.classList.add('done'); };
+  window.addEventListener('load', function () { setTimeout(hideLoader, 1000); });
+  setTimeout(hideLoader, 3500);
 
   function setMenu(open) {
     body.classList.toggle('menu-open', open);
@@ -22,7 +23,9 @@
     if (cout.value && cout.value < cout.min) cout.value = cout.min;
   });
 
-  if (video) {
+  if (video && navigator.connection && navigator.connection.saveData) {
+    video.removeAttribute('autoplay'); video.preload = 'none'; // Data saver on: show the poster only.
+  } else if (video) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) video.pause();
     else if (video.play) video.play().catch(function () {});
   }
