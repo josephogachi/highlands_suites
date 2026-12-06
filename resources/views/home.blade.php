@@ -2,7 +2,7 @@
 
 @section('content')
 <section class="hero">
-  <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+  <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" @if(file_exists(public_path('images/hero-poster.jpg'))) poster="{{ asset('images/hero-poster.jpg') }}" @endif>
     <source src="{{ asset('video/hero.mp4') }}" type="video/mp4">
   </video>
   <div class="hero-shade"></div>
