@@ -2,24 +2,32 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\{Client, Destination, Promotion, Room};
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
+    // Placeholder content. Replace everything in the admin once it is installed.
     public function run(): void
     {
-        // User::factory(10)->create();
+        foreach (config('hotel.rooms') as $i => $r) {
+            Room::updateOrCreate(['slug' => $r['slug']], $r + ['sort_order' => $i]);
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach ([
+            ['Seven nights, pay for six', 'Stay a week and the last night is on us.'],
+            ['Monthly rates', 'Lower nightly rates for stays of 28 nights or more.'],
+            ['Weekend away', 'Late checkout and breakfast on Sundays.'],
+        ] as $i => [$title, $tag]) {
+            Promotion::firstOrCreate(['title' => $title], ['tagline' => $tag, 'url' => '#search', 'sort_order' => $i]);
+        }
+
+        foreach (range(1, 8) as $n) {
+            Client::firstOrCreate(['name' => "Corporate client $n"], ['sort_order' => $n]);
+        }
+
+        foreach (range(1, 5) as $n) {
+            Destination::firstOrCreate(['name' => "Nearby place $n"], ['distance' => ($n * 5) . ' min drive', 'sort_order' => $n]);
+        }
     }
 }
