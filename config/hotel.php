@@ -8,30 +8,29 @@ return [
     'address'     => '', // Street address, shown on the contact page.
     'map_embed'   => '', // Google Maps > Share > Embed a map: paste only the src="..." address.
     'booking_url' => env('BOOKING_COM_URL', 'https://www.booking.com/'),
-    // Rooms below are only used to seed the database once. After that they are managed in the admin.
-    // Replace room names, sizes, features and prices with the real ones.
-    // Photos: drop files named by the "photos" list into public/images/rooms/.
+    // Seed data only, used once by `php artisan db:seed`. After that rooms are managed in the admin.
+    // Sizes, beds and features are placeholders.
     'rooms' => [
-        ['slug' => 'studio', 'name' => 'Studio Apartment', 'size' => '28 m²', 'sleeps' => 2, 'bed' => 'One queen bed', 'price' => 0,
-         'note' => 'One bed, kitchenette, work desk',
-         'about' => 'A compact apartment for solo travellers and couples, with everything you need for a long stay.',
-         'features' => ['Kitchenette', 'Work desk', 'Fast wifi', 'Daily housekeeping'],
-         'photos' => ['studio-1.jpg', 'studio-2.jpg', 'studio-3.jpg']],
-        ['slug' => 'one-bedroom', 'name' => 'One Bedroom Apartment', 'size' => '45 m²', 'sleeps' => 3, 'bed' => 'One king bed and a sofa bed', 'price' => 0,
+        ['slug' => 'studio', 'name' => 'Studio Apartment', 'size' => '28 m²', 'sleeps' => 2, 'bed' => 'One queen bed', 'price' => 0, 'units' => 1,
+         'note' => 'One room, kitchenette, work desk',
+         'about' => 'A compact apartment for solo travellers and couples, with everything needed for a long stay.',
+         'features' => ['Kitchenette', 'Work desk', 'Fast wifi', 'Daily housekeeping']],
+        ['slug' => 'one-bedroom-standard', 'name' => 'One Bedroom Standard', 'size' => '45 m²', 'sleeps' => 3, 'bed' => 'One king bed and a sofa bed', 'price' => 0, 'units' => 1,
          'note' => 'Separate lounge, full kitchen',
-         'about' => 'A separate lounge and a full kitchen, so you can cook, work and host without sharing a room with the bed.',
-         'features' => ['Full kitchen', 'Separate lounge', 'Fast wifi', 'Daily housekeeping'],
-         'photos' => ['one-bedroom-1.jpg', 'one-bedroom-2.jpg', 'one-bedroom-3.jpg']],
-        ['slug' => 'two-bedroom', 'name' => 'Two Bedroom Apartment', 'size' => '70 m²', 'sleeps' => 4, 'bed' => 'One king bed and two single beds', 'price' => 0,
+         'about' => 'A separate lounge and a full kitchen, so you can cook and work without sharing the bedroom.',
+         'features' => ['Full kitchen', 'Separate lounge', 'Fast wifi', 'Daily housekeeping']],
+        ['slug' => 'one-bedroom-executive', 'name' => 'One Bedroom Executive', 'size' => '55 m²', 'sleeps' => 3, 'bed' => 'One king bed and a sofa bed', 'price' => 0, 'units' => 1,
+         'note' => 'Larger lounge, premium finish',
+         'about' => 'The one bedroom with more space, a dedicated work area and a higher finish.',
+         'features' => ['Full kitchen', 'Work area', 'Premium furnishing', 'Daily housekeeping']],
+        ['slug' => 'two-bedroom-standard', 'name' => 'Two Bedroom Standard', 'size' => '70 m²', 'sleeps' => 4, 'bed' => 'One king bed and two single beds', 'price' => 0, 'units' => 1,
          'note' => 'Sleeps four, two bathrooms',
          'about' => 'Room for a family or colleagues travelling together, with two bathrooms and a shared living area.',
-         'features' => ['Two bathrooms', 'Full kitchen', 'Living area', 'Daily housekeeping'],
-         'photos' => ['two-bedroom-1.jpg', 'two-bedroom-2.jpg', 'two-bedroom-3.jpg']],
-        ['slug' => 'sky-penthouse', 'name' => 'Sky Penthouse', 'size' => '95 m²', 'sleeps' => 4, 'bed' => 'One king bed and a sofa bed', 'price' => 0,
-         'note' => 'Top floor, private terrace',
-         'about' => 'The top-floor apartment, with a private terrace and the widest view in the building.',
-         'features' => ['Private terrace', 'Full kitchen', 'City view', 'Daily housekeeping'],
-         'photos' => ['sky-penthouse-1.jpg', 'sky-penthouse-2.jpg', 'sky-penthouse-3.jpg']],
+         'features' => ['Two bathrooms', 'Full kitchen', 'Living area', 'Daily housekeeping']],
+        ['slug' => 'two-bedroom-executive', 'name' => 'Two Bedroom Executive', 'size' => '85 m²', 'sleeps' => 4, 'bed' => 'Two king beds', 'price' => 0, 'units' => 1,
+         'note' => 'Two king beds, premium finish',
+         'about' => 'The largest apartment, with two king bedrooms, a generous living area and a premium finish.',
+         'features' => ['Two king bedrooms', 'Full kitchen', 'Premium furnishing', 'Daily housekeeping']],
     ],
     // Photos go in public/images/amenities/.
     'amenities' => [
