@@ -11,6 +11,22 @@ class PageController extends Controller
         return view('home', ['hotel' => config('hotel')]);
     }
 
+    public function room(string $slug)
+    {
+        $room = collect(config('hotel.rooms'))->firstWhere('slug', $slug);
+        abort_unless($room, 404);
+
+        return view('rooms.show', ['hotel' => config('hotel'), 'room' => $room]);
+    }
+
+    public function sitemap()
+    {
+        $urls = collect([route('home')])
+            ->merge(collect(config('hotel.rooms'))->map(fn ($r) => route('room', $r['slug'])));
+
+        return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
+    }
+
     // Step 1: hands the dates to Booking.com. Step 3 replaces this with our own flow.
     public function book(Request $request)
     {
