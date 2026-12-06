@@ -11,23 +11,45 @@
 <meta property="og:url" content="{{ url()->current() }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Figtree:wght@400;500&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])<script type="application/ld+json">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+@vite(['resources/css/app.css', 'resources/js/app.js'])
+<script type="application/ld+json">
 {!! json_encode(['@context'=>'https://schema.org','@type'=>'Hotel','name'=>$hotel['name'],'telephone'=>$hotel['phone'],'email'=>$hotel['email'],'url'=>url('/')], JSON_UNESCAPED_SLASHES) !!}
 </script>
 </head>
 <body>
 <div class="loader" id="loader" aria-hidden="true"><div class="loader-arch"><span></span></div></div>
-<header class="bar">
-  <a href="{{ route('home') }}" class="brand" aria-label="{{ $hotel['name'] }}"><b>Highlands</b> Suites</a>
-  <nav>
-    <a href="#rooms">Rooms</a><a href="#amenities">Amenities</a><a href="#book" class="btn-sm">Book</a>
-  </nav>
+
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <a href="tel:{{ preg_replace('/\s+/', '', $hotel['phone']) }}">{{ $hotel['phone'] }}</a>
+    <a href="mailto:{{ $hotel['email'] }}">{{ $hotel['email'] }}</a>
+  </div>
+</div>
+
+<header class="head">
+  <div class="wrap head-in">
+    <a href="{{ route('home') }}" class="logo"><img src="{{ asset('images/logo.png') }}" alt="{{ $hotel['name'] }}"></a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav class="menu" id="menu">
+      <a href="{{ route('home') }}#rooms">Rooms</a>
+      <a href="{{ route('home') }}#facilities">Facilities</a>
+      <a href="{{ route('home') }}#search">Rates</a>
+      <div class="menu-btns">
+        <a href="{{ $hotel['booking_url'] }}" class="btn btn-line" target="_blank" rel="noopener">Booking.com</a>
+        <a href="{{ route('home') }}#search" class="btn">Book now</a>
+      </div>
+    </nav>
+  </div>
 </header>
+
 <main>@yield('content')</main>
+
 <footer class="foot">
-  <p>{{ $hotel['name'] }}</p>
-  <p>{{ $hotel['phone'] }}<br>{{ $hotel['email'] }}</p>
+  <div class="wrap foot-in">
+    <p>{{ $hotel['name'] }}</p>
+    <p>{{ $hotel['phone'] }}<br>{{ $hotel['email'] }}</p>
+  </div>
 </footer>
 </body>
 </html>
