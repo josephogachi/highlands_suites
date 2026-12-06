@@ -19,7 +19,7 @@
 <section class="rooms" id="rooms">
   <h2>Rooms</h2>
   @foreach ($hotel['rooms'] as $room)
-  <a href="#book" class="room">
+  <a href="{{ route('room', $room['slug']) }}" class="room">
     <span class="room-name">{{ $room['name'] }}</span>
     <span class="room-note">{{ $room['note'] }}</span>
     <span class="room-size">{{ $room['size'] }}</span>
