@@ -205,3 +205,4 @@ body.menu-open::after{content:"";position:fixed;inset:0;background:rgba(20,10,8,
 .sum{border:1px solid var(--line);border-radius:10px;padding:1.5rem;position:sticky;top:110px}.sum h2{font-size:1.4rem;margin-bottom:1rem}
 .sum-one{max-width:640px}.sum-one .ok{margin-bottom:1.5rem}
 @media(max-width:820px){.bk-row{grid-template-columns:1fr auto}.bk-row .btn{grid-column:1/-1;text-align:center}.sum{position:static}}
+.pay-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.5rem}
