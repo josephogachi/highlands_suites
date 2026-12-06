@@ -80,10 +80,13 @@ class BookingController extends Controller
     public function show(string $reference)
     {
         $pay = PaymentSetting::current();
+        $b = Booking::with('room')->where('reference', $reference)->firstOrFail();
+        $usd = PayPalController::usd($b->total);
 
         return view('book.done', [
             'hotel'  => config('hotel'),
-            'b'      => Booking::with('room')->where('reference', $reference)->firstOrFail(),
+            'b'      => $b,
+            'paypal' => $pay->paypal_enabled && filled($pay->paypal_client_id) && filled($pay->paypal_secret) && $usd ? $usd : null,
             'stripe' => $pay->stripe_enabled && filled($pay->stripe_secret),
             'mpesa'  => $pay->mpesa_enabled && filled($pay->mpesa_consumer_key) && filled($pay->mpesa_shortcode),
         ]);
