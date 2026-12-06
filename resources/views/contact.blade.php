@@ -8,14 +8,19 @@
   <div class="wrap contact">
     <div>
       <h1 class="page-title">Contact</h1>
+      @php $q = urlencode($hotel['address']); @endphp
       <dl class="reach">
         <div><dt>Phone</dt><dd><a href="tel:{{ preg_replace('/\s+/', '', $hotel['phone']) }}">{{ $hotel['phone'] }}</a></dd></div>
-        <div><dt>Email</dt><dd><a href="mailto:{{ $hotel['email'] }}">{{ $hotel['email'] }}</a></dd></div>
-        @if ($hotel['address'])<div><dt>Address</dt><dd>{{ $hotel['address'] }}</dd></div>@endif
+        @foreach ($hotel['emails'] as $label => $mail)
+          <div><dt>{{ $label }}</dt><dd><a href="mailto:{{ $mail }}">{{ $mail }}</a></dd></div>
+        @endforeach
+        <div><dt>Address</dt><dd>{{ $hotel['address'] }}</dd></div>
       </dl>
-      @if ($hotel['map_embed'])
-        <iframe class="map" src="{{ $hotel['map_embed'] }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map"></iframe>
-      @endif
+      <iframe class="map" src="https://maps.google.com/maps?q={{ $q }}&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of {{ $hotel['name'] }}"></iframe>
+      <div class="dirs">
+        <a class="btn btn-dark" href="https://www.google.com/maps/dir/?api=1&destination={{ $q }}" target="_blank" rel="noopener">Get directions</a>
+        <a class="btn btn-line" href="https://waze.com/ul?q={{ $q }}&navigate=yes" target="_blank" rel="noopener">Open in Waze</a>
+      </div>
     </div>
 
     <form class="enq" method="post" action="{{ route('contact.send') }}">
