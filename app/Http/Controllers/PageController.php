@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Client, Destination, Promotion, Room};
+use App\Models\{Client, Destination, GalleryImage, Promotion, Room};
 use Illuminate\Http\Request;
 
 class PageController extends Controller
@@ -23,6 +23,11 @@ class PageController extends Controller
         ]);
     }
 
+    public function gallery()
+    {
+        return view('gallery', ['hotel' => config('hotel'), 'images' => $this->live(GalleryImage::class)]);
+    }
+
     public function room(string $slug)
     {
         $room = Room::where('slug', $slug)->where('active', true)->firstOrFail();
@@ -33,7 +38,7 @@ class PageController extends Controller
     public function sitemap()
     {
         $urls = Room::where('active', true)->pluck('slug')
-            ->map(fn ($s) => route('room', $s))->prepend(route('home'));
+            ->map(fn ($s) => route('room', $s))->prepend(route('gallery'))->prepend(route('home'));
 
         return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
     }
