@@ -12,8 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Figtree:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/app.css') }}">
-<script type="application/ld+json">
+@vite(['resources/css/app.css', 'resources/js/app.js'])<script type="application/ld+json">
 {!! json_encode(['@context'=>'https://schema.org','@type'=>'Hotel','name'=>$hotel['name'],'telephone'=>$hotel['phone'],'email'=>$hotel['email'],'url'=>url('/')], JSON_UNESCAPED_SLASHES) !!}
 </script>
 </head>
