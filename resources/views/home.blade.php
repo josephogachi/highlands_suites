@@ -26,42 +26,93 @@
   </div>
 </section>
 
-<section class="sec" id="rooms">
+@php
+  $img = fn ($p) => $p ? Storage::url($p) : null;
+@endphp
+
+<section class="sec" id="amenities">
   <div class="wrap">
-    <h2>Rooms and apartments</h2>
-    <p class="sub">Every apartment is furnished and serviced daily.</p>
-    <div class="cards">
-      @foreach ($hotel['rooms'] as $room)
-        @php $img = $room['photos'][0] ?? null; $has = $img && file_exists(public_path('images/rooms/'.$img)); @endphp
-        <article class="card">
-          <a href="{{ route('room', $room['slug']) }}" class="card-img {{ $has ? '' : 'empty' }}">
-            @if ($has)<img src="{{ asset('images/rooms/'.$img) }}" alt="{{ $room['name'] }}" loading="lazy">@endif
+    <h2>Our amenities</h2>
+    <div class="amen-grid">
+      @foreach ($hotel['amenities'] as $a)
+        @php $has = file_exists(public_path('images/amenities/'.$a['image'])); @endphp
+        <figure class="amen {{ $has ? '' : 'empty' }}">
+          @if ($has)<img src="{{ asset('images/amenities/'.$a['image']) }}" alt="{{ $a['name'] }}" loading="lazy">@endif
+          <figcaption>{{ $a['name'] }}</figcaption>
+        </figure>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-tint" id="rooms">
+  <div class="wrap">
+    <div class="rail-head"><h2>Our rooms</h2>
+      <div class="arrows"><button type="button" data-dir="-1" aria-label="Previous">&lsaquo;</button><button type="button" data-dir="1" aria-label="Next">&rsaquo;</button></div>
+    </div>
+    <div class="rail" data-rail>
+      @foreach ($rooms as $r)
+        <article class="rcard">
+          <a href="{{ route('room', $r->slug) }}" class="rmedia {{ $r->thumbnail || $r->video ? '' : 'empty' }}" aria-label="{{ $r->name }}">
+            @if ($r->thumbnail || $r->video)
+              <video muted loop playsinline preload="metadata" @if($r->thumbnail) poster="{{ $img($r->thumbnail) }}" @endif>
+                @if ($r->video)<source src="{{ $img($r->video) }}" type="video/mp4">@endif
+              </video>
+            @endif
           </a>
-          <div class="card-body">
-            <h3><a href="{{ route('room', $room['slug']) }}">{{ $room['name'] }}</a></h3>
-            <p class="meta">{{ $room['size'] }}, sleeps {{ $room['sleeps'] }}</p>
-            <ul class="ticks">
-              @foreach (array_slice($room['features'], 0, 3) as $f)<li>{{ $f }}</li>@endforeach
-            </ul>
-            <div class="card-foot">
-              <span class="price">{{ $room['price'] ? 'From KES '.number_format($room['price']) : 'Rate on request' }}</span>
-              <a href="{{ route('room', $room['slug']) }}" class="btn btn-sm">See room</a>
-            </div>
-          </div>
+          <div class="rcard-foot"><h3>{{ $r->name }}</h3><a href="{{ route('room', $r->slug) }}" class="btn btn-sm">View</a></div>
         </article>
       @endforeach
     </div>
   </div>
 </section>
 
-<section class="sec sec-tint" id="facilities">
+<section class="sec" id="offers">
   <div class="wrap">
-    <h2>Facilities</h2>
-    <ul class="facil">
-      @foreach ($hotel['amenities'] as [$title, $text])
-        <li><b>{{ $title }}</b><span>{{ $text }}</span></li>
+    <h2>Offers</h2>
+    <div class="promos">
+      @foreach ($promotions as $p)
+        <a href="{{ $p->url ?: '#search' }}" class="promo {{ $p->image ? '' : 'empty' }}" @if($p->image) style="background-image:url('{{ $img($p->image) }}')" @endif>
+          <span class="promo-text"><b>{{ $p->title }}</b>@if($p->tagline)<span>{{ $p->tagline }}</span>@endif</span>
+        </a>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+<section class="pool-wrap" aria-label="Rooftop swimming pool">
+  <div class="pool" @if(file_exists(public_path('images/pool.jpg'))) style="background-image:url('{{ asset('images/pool.jpg') }}')" @endif></div>
+</section>
+
+<section class="sec over" id="clients">
+  <div class="wrap"><h2>Trusted by</h2></div>
+  <div class="marquee" aria-label="Our corporate clients">
+    <ul class="marquee-track">
+      @foreach ([1, 2] as $copy)
+        @foreach ($clients as $c)
+          <li @if($copy === 2) aria-hidden="true" @endif>
+            @if ($c->logo)<img src="{{ $img($c->logo) }}" alt="{{ $c->name }}" loading="lazy">@else<span>{{ $c->name }}</span>@endif
+          </li>
+        @endforeach
       @endforeach
     </ul>
+  </div>
+</section>
+
+<section class="sec sec-tint over" id="nearby">
+  <div class="wrap">
+    <div class="rail-head"><h2>Popular nearby</h2>
+      <div class="arrows"><button type="button" data-dir="-1" aria-label="Previous">&lsaquo;</button><button type="button" data-dir="1" aria-label="Next">&rsaquo;</button></div>
+    </div>
+    <div class="rail" data-rail>
+      @foreach ($destinations as $d)
+        <article class="dcard">
+          <div class="dmedia {{ $d->image ? '' : 'empty' }}">@if($d->image)<img src="{{ $img($d->image) }}" alt="{{ $d->name }}" loading="lazy">@endif</div>
+          <h3>{{ $d->name }}</h3>
+          @if($d->distance)<p>{{ $d->distance }}</p>@endif
+        </article>
+      @endforeach
+    </div>
   </div>
 </section>
 @endsection
