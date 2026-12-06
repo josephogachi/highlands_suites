@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Client, Destination, GalleryImage, Promotion, Room};
+use App\Models\{Client, Destination, Enquiry, GalleryImage, Promotion, Room};
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Http\Request;
 
 class PageController extends Controller
@@ -28,6 +29,35 @@ class PageController extends Controller
         return view('gallery', ['hotel' => config('hotel'), 'images' => $this->live(GalleryImage::class)]);
     }
 
+    public function contact()
+    {
+        return view('contact', ['hotel' => config('hotel')]);
+    }
+
+    public function sendContact(Request $request)
+    {
+        $data = $request->validate([
+            'name'    => 'required|string|max:120',
+            'email'   => 'required|email|max:160',
+            'phone'   => 'nullable|string|max:40',
+            'message' => 'required|string|max:3000',
+        ]);
+
+        // Bots fill the hidden field; they get the same thank-you and nothing is saved.
+        if (! $request->filled('website')) {
+            Enquiry::create($data);
+
+            try {
+                Mail::raw("From: {$data['name']} <{$data['email']}> {$data['phone']}\n\n{$data['message']}", fn ($m) => $m
+                    ->to(config('hotel.email'))->replyTo($data['email'])->subject('Website enquiry from '.$data['name']));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return back()->with('sent', true);
+    }
+
     public function room(string $slug)
     {
         $room = Room::where('slug', $slug)->where('active', true)->firstOrFail();
@@ -38,7 +68,7 @@ class PageController extends Controller
     public function sitemap()
     {
         $urls = Room::where('active', true)->pluck('slug')
-            ->map(fn ($s) => route('room', $s))->prepend(route('gallery'))->prepend(route('home'));
+            ->map(fn ($s) => route('room', $s))->prepend(route('contact'))->prepend(route('gallery'))->prepend(route('home'));
 
         return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
     }
