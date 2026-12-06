@@ -21,14 +21,14 @@
     <a href="{{ route('home') }}#book" class="btn">Check dates</a>
   </div>
   <div class="suite-photos">
-    @foreach ($room['photos'] as $i => $photo)
-      @php $has = file_exists(public_path('images/rooms/'.$photo)); @endphp
-      <figure class="shot {{ $i === 0 ? 'shot-arch' : '' }} {{ $has ? '' : 'shot-empty' }}">
-        @if ($has)
-          <img src="{{ asset('images/rooms/'.$photo) }}" alt="{{ $room['name'] }}, photo {{ $i + 1 }}" loading="{{ $i ? 'lazy' : 'eager' }}">
-        @endif
+    @php $photos = collect($room->photos ?? [])->filter(fn ($p) => Storage::disk('public')->exists($p)); @endphp
+    @forelse ($photos as $i => $photo)
+      <figure class="shot {{ $loop->first ? 'shot-arch' : '' }}">
+        <img src="{{ Storage::url($photo) }}" alt="{{ $room['name'] }}, photo {{ $i + 1 }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
       </figure>
-    @endforeach
+    @empty
+      <figure class="shot shot-arch shot-empty"></figure>
+    @endforelse
   </div>
 </article>
 @endsection
