@@ -72,18 +72,4 @@ class PageController extends Controller
 
         return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
     }
-
-    // Hands the dates to Booking.com. A native booking flow comes in a later step.
-    public function book(Request $request)
-    {
-        $data = $request->validate([
-            'checkin'  => 'required|date|after_or_equal:today',
-            'checkout' => 'required|date|after:checkin',
-            'guests'   => 'required|integer|min:1|max:6',
-        ]);
-
-        return redirect()->away(config('hotel.booking_url') . '?' . http_build_query([
-            'checkin' => $data['checkin'], 'checkout' => $data['checkout'], 'group_adults' => $data['guests'],
-        ]));
-    }
 }
