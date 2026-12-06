@@ -2,32 +2,43 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\{Client, Destination, Promotion, Room};
 use Illuminate\Http\Request;
 
 class PageController extends Controller
 {
+    private function live(string $model)
+    {
+        return $model::where('active', true)->orderBy('sort_order')->get();
+    }
+
     public function home()
     {
-        return view('home', ['hotel' => config('hotel')]);
+        return view('home', [
+            'hotel'        => config('hotel'),
+            'rooms'        => $this->live(Room::class),
+            'promotions'   => $this->live(Promotion::class),
+            'clients'      => $this->live(Client::class),
+            'destinations' => $this->live(Destination::class),
+        ]);
     }
 
     public function room(string $slug)
     {
-        $room = collect(config('hotel.rooms'))->firstWhere('slug', $slug);
-        abort_unless($room, 404);
+        $room = Room::where('slug', $slug)->where('active', true)->firstOrFail();
 
         return view('rooms.show', ['hotel' => config('hotel'), 'room' => $room]);
     }
 
     public function sitemap()
     {
-        $urls = collect([route('home')])
-            ->merge(collect(config('hotel.rooms'))->map(fn ($r) => route('room', $r['slug'])));
+        $urls = Room::where('active', true)->pluck('slug')
+            ->map(fn ($s) => route('room', $s))->prepend(route('home'));
 
         return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
     }
 
-    // Step 1: hands the dates to Booking.com. Step 3 replaces this with our own flow.
+    // Hands the dates to Booking.com. A native booking flow comes in a later step.
     public function book(Request $request)
     {
         $data = $request->validate([
