@@ -22,6 +22,7 @@ class RoomForm
             TextInput::make('sleeps')->numeric()->default(2),
             TextInput::make('bed')->placeholder('One queen bed'),
             TextInput::make('price')->numeric()->prefix('KES')->default(0)->helperText('Per night. Leave 0 to show "Rate on request".'),
+            TextInput::make('units')->numeric()->default(1)->minValue(1)->helperText('How many apartments of this type you have.'),
             TextInput::make('note')->label('Short line')->columnSpanFull(),
             Textarea::make('about')->rows(4)->columnSpanFull(),
             TagsInput::make('features')->helperText('Type a feature and press Enter.')->columnSpanFull(),
