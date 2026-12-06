@@ -37,7 +37,6 @@
       <a href="{{ route('gallery') }}">Gallery</a>
       <a href="{{ route('contact') }}">Contact</a>
       <div class="menu-btns">
-        <a href="{{ $hotel['booking_url'] }}" class="btn btn-line" target="_blank" rel="noopener">Booking.com</a>
         <a href="{{ route('home') }}#search" class="btn">Book now</a>
       </div>
     </nav>
