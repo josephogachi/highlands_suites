@@ -29,6 +29,5 @@
   <p>{{ $hotel['name'] }}</p>
   <p>{{ $hotel['phone'] }}<br>{{ $hotel['email'] }}</p>
 </footer>
-<script src="{{ asset('js/app.js') }}" defer></script>
 </body>
 </html>
