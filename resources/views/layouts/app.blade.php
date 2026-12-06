@@ -33,7 +33,8 @@
     <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     <nav class="menu" id="menu">
       <a href="{{ route('home') }}#rooms">Rooms</a>
-      <a href="{{ route('home') }}#facilities">Facilities</a>
+      <a href="{{ route('home') }}#amenities">Amenities</a>
+      <a href="{{ route('gallery') }}">Gallery</a>
       <a href="{{ route('home') }}#search">Rates</a>
       <div class="menu-btns">
         <a href="{{ $hotel['booking_url'] }}" class="btn btn-line" target="_blank" rel="noopener">Booking.com</a>
