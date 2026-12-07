@@ -25,6 +25,7 @@ class ReviewForm
             Textarea::make('liked')->label('Liked most')->columnSpanFull(),
             Textarea::make('improve')->label('Can do better')->columnSpanFull(),
             Toggle::make('contact_me')->label('Guest wants to be contacted'),
+            Toggle::make('featured')->label('Show on the website')->helperText('Shows the "liked most" comment on the home page. Only feature comments the guest was happy to share.'),
             Toggle::make('handled')->label('Handled'),
         ]);
     }
