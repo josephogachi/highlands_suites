@@ -46,6 +46,7 @@
       <a href="{{ route('home') }}#amenities">Amenities</a>
       <a href="{{ route('gallery') }}">Gallery</a>
       <a href="{{ route('contact') }}">Contact</a>
+      @auth<a href="{{ route('account') }}">My bookings</a>@else<a href="{{ route('login') }}">Sign in</a>@endauth
       <div class="menu-btns">
         <a href="{{ route('home') }}#search" class="btn">Book now</a>
       </div>
