@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Client, Destination, Enquiry, GalleryImage, Promotion, Room};
+use App\Models\{Client, Destination, Enquiry, GalleryImage, Promotion, Review, Room};
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Http\Request;
 
@@ -21,6 +21,7 @@ class PageController extends Controller
             'promotions'   => $this->live(Promotion::class),
             'clients'      => $this->live(Client::class),
             'destinations' => $this->live(Destination::class),
+            'reviews'      => Review::where('featured', true)->whereNotNull('liked')->latest()->limit(6)->get(),
         ]);
     }
 
