@@ -2,10 +2,16 @@
   var body = document.body, loader = document.getElementById('loader'),
       burger = document.getElementById('burger'), video = document.querySelector('.hero-video');
 
-  // Hide the loader shortly after the page loads, and never keep visitors waiting more than 3.5 seconds.
-  var hideLoader = function () { loader.classList.add('done'); };
-  window.addEventListener('load', function () { setTimeout(hideLoader, 1000); });
-  setTimeout(hideLoader, 3500);
+  // The oval fills as the page loads: it creeps toward 90%, then completes once everything is ready.
+  var fill = 0, tick = setInterval(function () {
+    fill += (90 - fill) * 0.08; loader.style.setProperty('--p', fill.toFixed(1) + '%');
+  }, 100);
+  var finish = function () {
+    clearInterval(tick); loader.style.setProperty('--p', '100%');
+    setTimeout(function () { loader.classList.add('done'); }, 650);
+  };
+  window.addEventListener('load', finish);
+  setTimeout(finish, 4000); // never keep visitors waiting longer than this
 
   function setMenu(open) {
     body.classList.toggle('menu-open', open);
@@ -76,4 +82,38 @@
     });
     document.getElementById('qr-print').addEventListener('click', function () { window.print(); });
   }
+
+  // Cookie notice: remembered in this browser.
+  var cookie = document.getElementById('cookie'), seen = null;
+  try { seen = localStorage.getItem('hs_cookie'); } catch (e) {}
+  if (cookie && !seen) { cookie.hidden = false; body.classList.add('cookie-open'); }
+  if (cookie) cookie.querySelector('button').addEventListener('click', function () {
+    cookie.hidden = true; body.classList.remove('cookie-open');
+    try { localStorage.setItem('hs_cookie', '1'); } catch (e) {}
+  });
+
+  // Promotion pop-up: appears after a few seconds, then not again for a week.
+  var pop = document.getElementById('promo-pop');
+  if (pop) {
+    var key = 'hs_promo_' + pop.dataset.id, last = 0;
+    try { last = +localStorage.getItem(key) || 0; } catch (e) {}
+    if (Date.now() - last > 6048e5) setTimeout(function () {
+      if (!document.querySelector('dialog[open]')) pop.showModal();
+    }, 5000);
+    pop.querySelectorAll('[data-close]').forEach(function (el) { el.addEventListener('click', function () { pop.close(); }); });
+    pop.addEventListener('click', function (e) { if (e.target === pop) pop.close(); });
+    pop.addEventListener('close', function () { try { localStorage.setItem(key, Date.now()); } catch (e) {} });
+  }
+
+  // Pause controls for moving content.
+  document.querySelectorAll('[data-pause]').forEach(function (btn) {
+    var paused = false, kind = btn.dataset.pause;
+    btn.addEventListener('click', function () {
+      paused = !paused;
+      if (kind === 'video' && video) { paused ? video.pause() : video.play().catch(function () {}); }
+      if (kind === 'marquee') document.querySelector('.marquee').classList.toggle('paused', paused);
+      btn.textContent = paused ? 'Play' : 'Pause';
+      btn.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + (kind === 'video' ? 'background video' : 'moving logos'));
+    });
+  });
 })();
