@@ -6,6 +6,7 @@
     <source src="{{ asset('video/hero.mp4') }}" type="video/mp4">
   </video>
   <div class="hero-shade"></div>
+  <button type="button" class="pause-btn" data-pause="video" aria-label="Pause background video">Pause</button>
   <div class="wrap hero-in">
     <div class="hero-copy">
       <h1>Your own apartment, with a hotel downstairs.</h1>
@@ -51,7 +52,7 @@
     <div class="rail-head"><h2>Our rooms</h2>
       <div class="arrows"><button type="button" data-dir="-1" aria-label="Previous">&lsaquo;</button><button type="button" data-dir="1" aria-label="Next">&rsaquo;</button></div>
     </div>
-    <div class="rail" data-rail>
+    <div class="rail" data-rail tabindex="0" role="region" aria-label="Our rooms">
       @foreach ($rooms as $r)
         <article class="rcard">
           <a href="{{ route('room', $r->slug) }}" class="rmedia {{ $r->thumbnail || $r->video ? '' : 'empty' }}" aria-label="{{ $r->name }}">
@@ -86,7 +87,7 @@
 </section>
 
 <section class="sec over" id="clients">
-  <div class="wrap"><h2>Trusted by</h2></div>
+  <div class="wrap rail-head"><h2>Trusted by</h2><button type="button" class="pause-btn pause-dark" data-pause="marquee" aria-label="Pause moving logos">Pause</button></div>
   <div class="marquee" aria-label="Our corporate clients">
     <ul class="marquee-track">
       @foreach ([1, 2] as $copy)
@@ -105,7 +106,7 @@
     <div class="rail-head"><h2>Popular nearby</h2>
       <div class="arrows"><button type="button" data-dir="-1" aria-label="Previous">&lsaquo;</button><button type="button" data-dir="1" aria-label="Next">&rsaquo;</button></div>
     </div>
-    <div class="rail" data-rail>
+    <div class="rail" data-rail tabindex="0" role="region" aria-label="Popular places nearby">
       @foreach ($destinations as $d)
         <article class="dcard">
           <div class="dmedia {{ $d->image ? '' : 'empty' }}">@if($d->image)<img src="{{ $img($d->image) }}" alt="{{ $d->name }}" loading="lazy">@endif</div>
@@ -116,4 +117,16 @@
     </div>
   </div>
 </section>
+@php $popup = $promotions->firstWhere('popup', true); @endphp
+@if ($popup)
+<dialog class="promo-pop" id="promo-pop" data-id="{{ $popup->id }}" aria-labelledby="pp-title">
+  <button type="button" class="lb-close pp-close" data-close aria-label="Close offer">&times;</button>
+  @if ($popup->image)<img src="{{ $img($popup->image) }}" alt="">@endif
+  <div class="pp-body">
+    <h2 id="pp-title">{{ $popup->title }}</h2>
+    @if ($popup->tagline)<p>{{ $popup->tagline }}</p>@endif
+    <a class="btn" href="{{ $popup->url ?: '#search' }}" data-close>View offer</a>
+  </div>
+</dialog>
+@endif
 @endsection
