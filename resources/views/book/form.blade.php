@@ -7,9 +7,9 @@
     @csrf
     <h1 class="page-title">Your details</h1>
     @foreach (['checkin', 'checkout', 'guests'] as $k)<input type="hidden" name="{{ $k }}" value="{{ $s[$k] }}">@endforeach
-    <label>Full name<input name="name" value="{{ old('name') }}" required>@error('name')<small>{{ $message }}</small>@enderror</label>
-    <label>Email<input type="email" name="email" value="{{ old('email') }}" required>@error('email')<small>{{ $message }}</small>@enderror</label>
-    <label>Phone<input name="phone" value="{{ old('phone') }}" required>@error('phone')<small>{{ $message }}</small>@enderror</label>
+    <label>Full name<input name="name" value="{{ old('name', auth()->user()->name) }}" required>@error('name')<small>{{ $message }}</small>@enderror</label>
+    <label>Email<input type="email" name="email" value="{{ old('email', auth()->user()->email) }}" required>@error('email')<small>{{ $message }}</small>@enderror</label>
+    <label>Phone<input name="phone" value="{{ old('phone', auth()->user()->phone) }}" required>@error('phone')<small>{{ $message }}</small>@enderror</label>
     <label>Requests (optional)<textarea name="notes" rows="3">{{ old('notes') }}</textarea></label>
     <button class="btn btn-dark">Confirm booking</button>
   </form>
