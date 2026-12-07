@@ -1,71 +1,58 @@
 @extends('layouts.app')
-@section('robots', 'noindex,nofollow')
-@section('title', 'Booking '.$b->reference.' | '.$hotel['name'])
+
+@section('title', $room['name'].' | '.$hotel['name'])
+@section('description', $room['about'])
+@php $ogPhoto = collect($room->photos ?? [])->first(fn ($p) => Storage::disk('public')->exists($p)); @endphp
+@if ($ogPhoto)@section('og_image', url(Storage::url($ogPhoto)))@endif
+@push('head')
+<script type="application/ld+json">
+{!! json_encode(array_filter([
+  '@context' => 'https://schema.org', '@type' => 'HotelRoom', 'name' => $room['name'], 'description' => $room['about'],
+  'url' => url()->current(),
+  'occupancy' => ['@type' => 'QuantitativeValue', 'maxValue' => (int) $room['sleeps']],
+  'floorSize' => (int) $room['size'] ? ['@type' => 'QuantitativeValue', 'value' => (int) $room['size'], 'unitCode' => 'MTK'] : null,
+  'image' => $ogPhoto ? url(Storage::url($ogPhoto)) : null,
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
+
 @section('content')
-<section class="sec"><div class="wrap sum-one">
-  <h1 class="page-title">{{ $b->status === 'cancelled' ? 'Booking cancelled' : ($b->payment_status === 'paid' ? 'Booking confirmed' : 'Booking received') }}</h1>
-
-  @if ($b->status === 'cancelled')
-    <p class="ok err">This booking was cancelled.@if ($b->payment_status === 'paid') Our team will contact you about your refund, in line with our <a href="{{ route('terms') }}" class="ul">terms</a>.@endif</p>
-  @elseif ($b->payment_status === 'paid')
-    <p class="ok">Payment received. Your reference is <b>{{ $b->reference }}</b>. Please keep it for check-in.</p>
-  @elseif (request('mpesa'))
-    <p class="ok">Check your phone and enter your M-Pesa PIN. This page updates by itself. Your reference is <b>{{ $b->reference }}</b>.</p>
-  @elseif (request('paid'))
-    <p class="ok">Thank you. We are confirming your payment, so refresh this page in a moment. Your reference is <b>{{ $b->reference }}</b>.</p>
-  @else
-    <p class="ok">Your reference is <b>{{ $b->reference }}</b>. @if($stripe || $mpesa || $paypal) Pay now to confirm your apartment. @else We will contact you at {{ $b->email }} to confirm and arrange payment. @endif</p>
-  @endif
-
-  <dl class="reach">
-    <div><dt>Apartment</dt><dd>{{ $b->room->name }}</dd></div>
-    <div><dt>Stay</dt><dd>{{ $b->checkin->format('D j M Y') }} to {{ $b->checkout->format('D j M Y') }}, {{ $b->guests }} {{ Str::plural('guest', $b->guests) }}</dd></div>
-    <div><dt>Total</dt><dd>KES {{ number_format($b->total) }}</dd></div>
-  </dl>
-
-  @error('phone')<p class="ok err">{{ $message }}</p>@enderror
-  @error('paypal')<p class="ok err">{{ $message }}</p>@enderror
-  @if (($stripe || $mpesa || $paypal) && $b->payment_status !== 'paid' && $b->status !== 'cancelled')
-    <div class="pay-opts">
-      @if ($mpesa)
-        <form method="post" action="{{ route('pay.mpesa', $b->reference) }}" class="enq">@csrf
-          <label>M-Pesa number<input name="phone" value="{{ old('phone', $b->phone) }}" inputmode="tel" required></label>
-          <button class="btn btn-dark">Pay with M-Pesa</button>
-        </form>
-      @endif
-      @if ($stripe)
-        <form method="post" action="{{ route('pay.stripe', $b->reference) }}" class="enq">@csrf
-          <p>Visa, Mastercard and other cards.</p>
-          <button class="btn btn-dark">Pay with card</button>
-        </form>
-      @endif
-      @if ($paypal)
-        <form method="post" action="{{ route('pay.paypal', $b->reference) }}" class="enq">@csrf
-          <p>PayPal charges in US dollars: about USD {{ $paypal }}.</p>
-          <button class="btn btn-dark">Pay with PayPal</button>
-        </form>
-      @endif
-    </div>
-  @endif
-
-  @if (request('mpesa') && $b->payment_status !== 'paid')
-    <script>
-      (function () {
-        var t = setInterval(function () {
-          fetch("{{ route('mpesa.status', $b->reference) }}").then(function (r) { return r.json(); }).then(function (d) {
-            if (d.paid) { clearInterval(t); location.href = "{{ route('booking.show', $b->reference) }}"; }
-          });
-        }, 4000);
-        setTimeout(function () { clearInterval(t); }, 180000);
-      })();
-    </script>
-  @endif
-
-  @if ($b->status !== 'cancelled' && ! $b->checkin->isBefore(today()))
-    <form method="post" action="{{ route('booking.cancel', $b->reference) }}" class="cancel" onsubmit="return confirm('Cancel this booking?')">@csrf
-      <button class="btn btn-line btn-sm">Cancel booking</button>
-      <small>Refunds follow our <a href="{{ route('terms') }}" class="ul">terms</a>.</small>
-    </form>
-  @endif
-</div></section>
+<article class="suite">
+  <div class="suite-info">
+    <a href="{{ route('home') }}#rooms" class="back">All rooms</a>
+    <h1>{{ $room['name'] }}</h1>
+    <p class="suite-about">{{ $room['about'] }}</p>
+    <dl class="facts">
+      <div><dt>Size</dt><dd>{{ $room['size'] }}</dd></div>
+      <div><dt>Sleeps</dt><dd>{{ $room['sleeps'] }}</dd></div>
+      <div><dt>Beds</dt><dd>{{ $room['bed'] }}</dd></div>
+    </dl>
+    <ul class="feats">
+      @foreach ($room['features'] as $f)<li>{{ $f }}</li>@endforeach
+    </ul>
+    <p class="suite-price">{{ $room['price'] ? 'From KES '.number_format($room['price']).' a night' : 'Rate on request' }}</p>
+    <a href="{{ route('home') }}#search" class="btn">Check dates</a>
+    @if ($hotel['whatsapp'])
+      <div class="wa-ask">
+        <p>Want to check availability with us directly?</p>
+        <div class="wa-dates">
+          <label>Arrive<input type="date" id="wa-in" min="{{ now()->toDateString() }}"></label>
+          <label>Leave<input type="date" id="wa-out" min="{{ now()->addDay()->toDateString() }}"></label>
+        </div>
+        <a class="btn btn-wa" id="wa-link" target="_blank" rel="noopener" data-number="{{ $hotel['whatsapp'] }}" data-hotel="{{ $hotel['name'] }}" data-room="{{ $room['name'] }}"
+           href="https://wa.me/{{ $hotel['whatsapp'] }}?text={{ urlencode('Hello '.$hotel['name'].', is the '.$room['name'].' available?') }}">Ask on WhatsApp</a>
+      </div>
+    @endif
+  </div>
+  <div class="suite-photos">
+    @php $photos = collect($room->photos ?? [])->filter(fn ($p) => Storage::disk('public')->exists($p)); @endphp
+    @forelse ($photos as $i => $photo)
+      <figure class="shot {{ $loop->first ? 'shot-arch' : '' }}">
+        <img src="{{ Storage::url($photo) }}" alt="{{ $room['name'] }}, photo {{ $i + 1 }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+      </figure>
+    @empty
+      <figure class="shot shot-arch shot-empty"></figure>
+    @endforelse
+  </div>
+</article>
 @endsection
