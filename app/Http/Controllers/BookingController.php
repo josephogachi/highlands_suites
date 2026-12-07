@@ -58,6 +58,7 @@ class BookingController extends Controller
             if ($room->unitsFree($s['checkin'], $s['checkout']) < 1) return null;
 
             return Booking::create($g + [
+                'user_id' => auth()->id(),
                 'reference' => 'HS-'.strtoupper(Str::random(6)), 'room_id' => $room->id, 'checkin' => $s['checkin'],
                 'checkout' => $s['checkout'], 'guests' => $s['guests'], 'total' => $s['nights'] * $room->price,
             ]);
@@ -81,6 +82,7 @@ class BookingController extends Controller
     {
         $pay = PaymentSetting::current();
         $b = Booking::with('room')->where('reference', $reference)->firstOrFail();
+        abort_unless($b->user_id === auth()->id(), 403);
         $usd = PayPalController::usd($b->total);
 
         return view('book.done', [
