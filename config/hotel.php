@@ -14,6 +14,15 @@ return [
     'currency'    => 'kes', // Stripe currency code. Must be one your Stripe account can charge.
     'mpesa_callback_base' => env('MPESA_CALLBACK_BASE'), // Public https address Safaricom can reach. Only needed when testing locally.
     'paypal_kes_per_usd' => env('PAYPAL_KES_PER_USD'), // PayPal cannot charge KES. Set today's rate in .env, for example 129.
+    // Used on the privacy and terms pages. Fill these in with your real details. Empty values are left out of the page.
+    'legal' => [
+        'name'         => 'Highlands Suites', // Your registered business name.
+        'updated'      => '7 December 2026',
+        'check_in'     => '',  // for example '2:00 pm'
+        'check_out'    => '',  // for example '10:00 am'
+        'cancellation' => '',  // Your cancellation and refund terms, in one or two sentences.
+        'retention'    => '',  // How long you keep guest records. Leave empty for the general wording.
+    ],
     'booking_url' => env('BOOKING_COM_URL', 'https://www.booking.com/'),
     // Seed data only, used once by `php artisan db:seed`. After that rooms are managed in the admin.
     // Sizes, beds and features are placeholders.
