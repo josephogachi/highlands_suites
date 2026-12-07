@@ -3,7 +3,8 @@
 return [
     'name'        => 'Highlands Suites',
     'tagline'     => 'Furnished and serviced apartments',
-    'phone'       => '+254 000 000 000',
+    'phone'       => '+254 743 552469',
+    'whatsapp'    => '254743552469', // Digits only, with country code. Leave empty to hide the WhatsApp button.
     'email'       => 'info@highlandssuites.com', // Receives website enquiries. Replace with your real address.
     'address'     => 'Highlands Suites, PQ3R+X55, Chania Ave, Nairobi', // Drives the contact map and directions.
     'emails'      => [ // Shown on the contact page. Replace with your real addresses.
