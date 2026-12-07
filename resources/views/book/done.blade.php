@@ -3,9 +3,11 @@
 @section('title', 'Booking '.$b->reference.' | '.$hotel['name'])
 @section('content')
 <section class="sec"><div class="wrap sum-one">
-  <h1 class="page-title">{{ $b->payment_status === 'paid' ? 'Booking confirmed' : 'Booking received' }}</h1>
+  <h1 class="page-title">{{ $b->status === 'cancelled' ? 'Booking cancelled' : ($b->payment_status === 'paid' ? 'Booking confirmed' : 'Booking received') }}</h1>
 
-  @if ($b->payment_status === 'paid')
+  @if ($b->status === 'cancelled')
+    <p class="ok err">This booking was cancelled.@if ($b->payment_status === 'paid') Our team will contact you about your refund, in line with our <a href="{{ route('terms') }}" class="ul">terms</a>.@endif</p>
+  @elseif ($b->payment_status === 'paid')
     <p class="ok">Payment received. Your reference is <b>{{ $b->reference }}</b>. Please keep it for check-in.</p>
   @elseif (request('mpesa'))
     <p class="ok">Check your phone and enter your M-Pesa PIN. This page updates by itself. Your reference is <b>{{ $b->reference }}</b>.</p>
@@ -57,6 +59,13 @@
         setTimeout(function () { clearInterval(t); }, 180000);
       })();
     </script>
+  @endif
+
+  @if ($b->status !== 'cancelled' && ! $b->checkin->isBefore(today()))
+    <form method="post" action="{{ route('booking.cancel', $b->reference) }}" class="cancel" onsubmit="return confirm('Cancel this booking?')">@csrf
+      <button class="btn btn-line btn-sm">Cancel booking</button>
+      <small>Refunds follow our <a href="{{ route('terms') }}" class="ul">terms</a>.</small>
+    </form>
   @endif
 </div></section>
 @endsection
