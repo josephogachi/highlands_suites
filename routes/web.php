@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/book/{room:slug}', [BookingController::class, 'create'])->name('book.create');
     Route::post('/book/{room:slug}', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('book.store');
     Route::get('/booking/{reference}', [BookingController::class, 'show'])->name('booking.show');
+    Route::post('/booking/{reference}/cancel', [BookingController::class, 'cancel'])->middleware('throttle:10,1')->name('booking.cancel');
 
     Route::post('/booking/{reference}/pay/stripe', [PaymentController::class, 'stripe'])->middleware('throttle:10,1')->name('pay.stripe');
     Route::post('/booking/{reference}/pay/mpesa', [MpesaController::class, 'pay'])->middleware('throttle:6,1')->name('pay.mpesa');
