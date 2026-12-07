@@ -68,6 +68,8 @@ class BookingController extends Controller
             return redirect()->route('book.search', $r->only('checkin', 'checkout', 'guests'))->withErrors(['checkin' => 'That apartment was just taken. Please pick another.']);
         }
 
+        $booking->sendMail('received');
+
         try {
             Mail::raw("New booking {$booking->reference}: {$room->name}, {$booking->checkin->toDateString()} to {$booking->checkout->toDateString()}, {$booking->guests} guests.\n{$booking->name} {$booking->email} {$booking->phone}", fn ($m) => $m
                 ->to(config('hotel.emails.Reservations'))->subject('New booking '.$booking->reference));
@@ -92,5 +94,16 @@ class BookingController extends Controller
             'stripe' => $pay->stripe_enabled && filled($pay->stripe_secret),
             'mpesa'  => $pay->mpesa_enabled && filled($pay->mpesa_consumer_key) && filled($pay->mpesa_shortcode),
         ]);
+    }
+
+    public function cancel(string $reference)
+    {
+        $b = Booking::where('reference', $reference)->firstOrFail();
+        abort_unless($b->user_id === auth()->id(), 403);
+        abort_if($b->status === 'cancelled' || $b->checkin->isBefore(today()), 403);
+
+        $b->cancel();
+
+        return redirect()->route('booking.show', $b->reference);
     }
 }
