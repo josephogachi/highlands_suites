@@ -59,7 +59,7 @@ class PaymentController extends Controller
             $booking = Booking::where('reference', $session->metadata->reference ?? '')->first();
 
             if ($booking && $session->payment_status === 'paid' && (int) $session->amount_total === $booking->total * 100) {
-                $booking->update(['payment_status' => 'paid', 'status' => 'confirmed', 'payment_method' => 'Stripe']);
+                $booking->markPaid('Stripe');
             }
         }
 
