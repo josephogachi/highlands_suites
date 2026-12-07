@@ -29,6 +29,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
     Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
+    Route::get('/forgot-password', [AuthController::class, 'forgotForm'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendReset'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
