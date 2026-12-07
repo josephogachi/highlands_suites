@@ -25,10 +25,12 @@
   'sameAs' => ($channels ?? collect())->pluck('url')->filter()->values(),
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
+<noscript><style>.loader{display:none}</style></noscript>
 @stack('head')
 </head>
 <body>
-<div class="loader" id="loader" aria-hidden="true"><div class="loader-arch"><span></span></div></div>
+<a href="#main" class="skip">Skip to content</a>
+<div class="loader" id="loader" aria-hidden="true"><div class="loader-oval"><span></span></div></div>
 
 <div class="topbar">
   <div class="wrap topbar-in">
@@ -54,7 +56,7 @@
   </div>
 </header>
 
-<main>@yield('content')</main>
+<main id="main" tabindex="-1">@yield('content')</main>
 
 <footer class="foot">
   <div class="wrap foot-grid">
@@ -93,5 +95,17 @@
   </div>
   <div class="wrap foot-base"><span>&copy; {{ date('Y') }} {{ $hotel['name'] }}</span><span><a href="{{ route('privacy') }}">Privacy policy</a> &nbsp; <a href="{{ route('terms') }}">Terms</a></span></div>
 </footer>
+
+@if ($hotel['whatsapp'])
+<a class="wa" href="https://wa.me/{{ $hotel['whatsapp'] }}?text={{ urlencode('Hello '.$hotel['name'].', I would like to ask about a booking.') }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.2 14.8l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4zm-3 4.5c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.1.8 2.6.7 3 .6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.4-.2-1.8-.9c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.9-.4-2-1.2-2.8-2.4l-.2-.4c-.1-.2 0-.3.1-.4l.4-.5.3-.5v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4z"/></svg>
+  <span>WhatsApp</span>
+</a>
+@endif
+
+<div class="cookie" id="cookie" role="region" aria-label="Cookie notice" hidden>
+  <p>We only use cookies that keep you signed in and keep forms secure. We do not use advertising or tracking cookies. <a href="{{ route('privacy') }}" class="ul">Privacy policy</a></p>
+  <button type="button" class="btn btn-dark btn-sm">Got it</button>
+</div>
 </body>
 </html>
