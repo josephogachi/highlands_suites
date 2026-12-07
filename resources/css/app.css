@@ -221,3 +221,7 @@ body.menu-open::after{content:"";position:fixed;inset:0;background:rgba(20,10,8,
 .qr-card .foot-brand{color:var(--brown)}.qr-actions{display:grid;gap:.9rem;justify-items:start}
 @media(max-width:820px){.qr-page{grid-template-columns:1fr}}
 @media print{.topbar,.head,.foot,.qr-actions,.loader{display:none!important}.qr-page{display:block}.qr-card{margin:2rem auto;width:fit-content}}
+/* legal pages */
+.prose{max-width:720px}.prose h2{font-size:1.25rem;margin:2rem 0 .5rem}
+.prose p,.prose li{margin-bottom:.75rem}.prose ul{padding-left:1.25rem}
+.foot-base{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
