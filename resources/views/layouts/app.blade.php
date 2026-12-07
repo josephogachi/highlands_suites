@@ -91,7 +91,7 @@
     </div>
     @endif
   </div>
-  <div class="wrap foot-base"><span>&copy; {{ date('Y') }} {{ $hotel['name'] }}</span></div>
+  <div class="wrap foot-base"><span>&copy; {{ date('Y') }} {{ $hotel['name'] }}</span><span><a href="{{ route('privacy') }}">Privacy policy</a> &nbsp; <a href="{{ route('terms') }}">Terms</a></span></div>
 </footer>
 </body>
 </html>
