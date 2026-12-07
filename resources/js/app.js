@@ -116,4 +116,16 @@
       btn.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + (kind === 'video' ? 'background video' : 'moving logos'));
     });
   });
+
+  // Room page: WhatsApp availability message, with the dates if the guest picked them.
+  var waLink = document.getElementById('wa-link');
+  if (waLink) {
+    var waIn = document.getElementById('wa-in'), waOut = document.getElementById('wa-out');
+    var waUpdate = function () {
+      var msg = 'Hello ' + waLink.dataset.hotel + ', is the ' + waLink.dataset.room + ' available' +
+        (waIn.value && waOut.value ? ' from ' + waIn.value + ' to ' + waOut.value : '') + '?';
+      waLink.href = 'https://wa.me/' + waLink.dataset.number + '?text=' + encodeURIComponent(msg);
+    };
+    waIn.addEventListener('change', waUpdate); waOut.addEventListener('change', waUpdate);
+  }
 })();
