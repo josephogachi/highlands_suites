@@ -88,10 +88,7 @@ class MpesaController extends Controller
             $booking = Booking::where('mpesa_checkout_id', $cb['CheckoutRequestID'] ?? '')->first();
 
             if ($booking && (int) $items->get('Amount') === $booking->total) {
-                $booking->update([
-                    'payment_status' => 'paid', 'status' => 'confirmed',
-                    'payment_method' => 'M-Pesa '.$items->get('MpesaReceiptNumber'),
-                ]);
+                $booking->markPaid('M-Pesa '.$items->get('MpesaReceiptNumber'));
             }
         }
 
