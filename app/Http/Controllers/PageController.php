@@ -65,6 +65,16 @@ class PageController extends Controller
         return view('rooms.show', ['hotel' => config('hotel'), 'room' => $room]);
     }
 
+    public function privacy()
+    {
+        return view('legal.privacy', ['hotel' => config('hotel')]);
+    }
+
+    public function terms()
+    {
+        return view('legal.terms', ['hotel' => config('hotel')]);
+    }
+
     public function robots()
     {
         $lines = ['User-agent: *', 'Disallow: /admin', 'Disallow: /booking/', 'Disallow: /webhooks/', 'Sitemap: '.url('/sitemap.xml')];
@@ -75,7 +85,7 @@ class PageController extends Controller
     public function sitemap()
     {
         $urls = Room::where('active', true)->pluck('slug')
-            ->map(fn ($s) => route('room', $s))->prepend(route('contact'))->prepend(route('gallery'))->prepend(route('home'));
+            ->map(fn ($s) => route('room', $s))->prepend(route('terms'))->prepend(route('privacy'))->prepend(route('contact'))->prepend(route('gallery'))->prepend(route('home'));
 
         return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
     }
