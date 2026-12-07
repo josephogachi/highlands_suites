@@ -66,4 +66,14 @@
       if (e.key === 'ArrowRight') show(at + 1);
     });
   }
+
+  var qr = document.getElementById('qr');
+  if (qr) {
+    import('qrcode').then(function (m) {
+      m.default.toCanvas(qr, qr.dataset.url, { width: 320, margin: 2, color: { dark: '#3b1d17', light: '#ffffff' } }, function () {
+        document.getElementById('qr-download').href = qr.toDataURL('image/png');
+      });
+    });
+    document.getElementById('qr-print').addEventListener('click', function () { window.print(); });
+  }
 })();
