@@ -117,6 +117,24 @@
     </div>
   </div>
 </section>
+@if ($reviews->isNotEmpty())
+@php $stay = [4 => 'Excellent', 3 => 'Good', 2 => 'Fair', 1 => 'Poor']; @endphp
+<section class="sec" id="reviews">
+  <div class="wrap">
+    <div class="rail-head"><h2>What guests say</h2><a href="{{ route('feedback') }}" class="ul">Share your feedback</a></div>
+    <div class="reviews">
+      @foreach ($reviews as $r)
+        <figure class="review">
+          @if ($r->overall_rating)<span class="tag">{{ $stay[$r->overall_rating] }} stay</span>@endif
+          <blockquote>{{ $r->liked }}</blockquote>
+          <figcaption><b>{{ $r->name ?: 'A guest' }}</b>@if ($r->stay_date), {{ $r->stay_date }}@endif</figcaption>
+        </figure>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
+
 @php $popup = $promotions->firstWhere('popup', true); @endphp
 @if ($popup)
 <dialog class="promo-pop" id="promo-pop" data-id="{{ $popup->id }}" aria-labelledby="pp-title">
