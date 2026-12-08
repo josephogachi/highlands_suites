@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Rooms\Schemas;
 
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -25,7 +26,7 @@ class RoomForm
             TextInput::make('units')->numeric()->default(1)->minValue(1)->helperText('How many apartments of this type you have.'),
             TextInput::make('note')->label('Short line')->columnSpanFull(),
             Textarea::make('about')->rows(4)->columnSpanFull(),
-            TagsInput::make('features')->helperText('Type a feature and press Enter.')->columnSpanFull(),
+            CheckboxList::make('features')->label('Amenities')->options(config('hotel.amenity_options'))->columns(3)->columnSpanFull(),
             FileUpload::make('thumbnail')->label('Card image')->image()->disk('public')->directory('rooms'),
             FileUpload::make('video')->label('Card video (MP4)')->disk('public')->directory('rooms')
                 ->acceptedFileTypes(['video/mp4'])->maxSize(30720),
