@@ -63,6 +63,8 @@
       cap.textContent = items[at].dataset.caption || '';
     };
     items.forEach(function (el, i) { el.addEventListener('click', function () { show(i); box.showModal(); }); });
+    var more = document.getElementById('pgal-more');
+    if (more) more.addEventListener('click', function () { items[0].click(); });
     box.querySelector('.lb-close').addEventListener('click', function () { box.close(); });
     box.querySelector('.lb-prev').addEventListener('click', function () { show(at - 1); });
     box.querySelector('.lb-next').addEventListener('click', function () { show(at + 1); });
@@ -120,7 +122,7 @@
   // Room page: WhatsApp availability message, with the dates if the guest picked them.
   var waLink = document.getElementById('wa-link');
   if (waLink) {
-    var waIn = document.getElementById('wa-in'), waOut = document.getElementById('wa-out');
+    var waIn = document.getElementById('checkin'), waOut = document.getElementById('checkout');
     var waUpdate = function () {
       var msg = 'Hello ' + waLink.dataset.hotel + ', is the ' + waLink.dataset.room + ' available' +
         (waIn.value && waOut.value ? ' from ' + waIn.value + ' to ' + waOut.value : '') + '?';
