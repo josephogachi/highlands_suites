@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Client, Destination, Enquiry, GalleryImage, Promotion, Review, Room};
+use App\Support\AdminAlert;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Http\Request;
 
@@ -46,7 +47,8 @@ class PageController extends Controller
 
         // Bots fill the hidden field; they get the same thank-you and nothing is saved.
         if (! $request->filled('website')) {
-            Enquiry::create($data);
+            $enquiry = Enquiry::create($data);
+            AdminAlert::send('New enquiry from '.$data['name'], \Illuminate\Support\Str::limit($data['message'], 90), url("/admin/enquiries/{$enquiry->id}/edit"));
 
             try {
                 Mail::raw("From: {$data['name']} <{$data['email']}> {$data['phone']}\n\n{$data['message']}", fn ($m) => $m
