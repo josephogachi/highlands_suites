@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
@@ -73,6 +74,20 @@ class AuthController extends Controller
         return $status === 'passwords.reset'
             ? redirect()->route('login')->with('status', 'Your password has been changed. You can sign in now.')
             : back()->withErrors(['email' => 'This reset link is invalid or has expired. Please request a new one.']);
+    }
+
+    public function confirmForm() { return view('auth.confirm', ['hotel' => config('hotel')]); }
+
+    public function confirm(Request $request)
+    {
+        $request->validate(['password' => 'required|string']);
+
+        if (! Hash::check($request->password, $request->user()->password)) {
+            return back()->withErrors(['password' => 'That password is not correct.']);
+        }
+        $request->session()->put('auth.password_confirmed_at', time());
+
+        return redirect()->intended('/admin');
     }
 
     public function logout(Request $request)
