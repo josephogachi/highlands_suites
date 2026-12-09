@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Review;
+use App\Support\AdminAlert;
 use Illuminate\Http\Request;
 
 class ReviewController extends Controller
@@ -26,7 +27,10 @@ class ReviewController extends Controller
 
         // Bots fill the hidden field; they get the same thank-you and nothing is saved.
         if (! $request->filled('website')) {
-            Review::create($data + ['contact_me' => $request->boolean('contact_me')]);
+            $review = Review::create($data + ['contact_me' => $request->boolean('contact_me')]);
+            $label = [4 => 'Excellent', 3 => 'Good', 2 => 'Fair', 1 => 'Poor'][$data['overall_rating']];
+            AdminAlert::send('New guest feedback', 'Overall stay: '.$label.($review->contact_me ? '. The guest would like to be contacted.' : '.'),
+                url("/admin/reviews/{$review->id}/edit"), $data['overall_rating'] <= 2 ? 'warning' : 'info');
         }
 
         return back()->with('sent', true);
