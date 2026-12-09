@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Channels;
 
+use UnitEnum;
 use App\Filament\Resources\Channels\Pages\CreateChannel;
 use App\Filament\Resources\Channels\Pages\EditChannel;
 use App\Filament\Resources\Channels\Pages\ListChannels;
@@ -18,7 +19,10 @@ class ChannelResource extends Resource
 {
     protected static ?string $model = Channel::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|UnitEnum|null $navigationGroup = 'Website';
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGlobeAlt;
+    protected static ?int $navigationSort = 5;
+
 
     public static function form(Schema $schema): Schema
     {

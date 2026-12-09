@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\GalleryImages;
 
+use UnitEnum;
 use App\Filament\Resources\GalleryImages\Pages\CreateGalleryImage;
 use App\Filament\Resources\GalleryImages\Pages\EditGalleryImage;
 use App\Filament\Resources\GalleryImages\Pages\ListGalleryImages;
@@ -18,7 +19,10 @@ class GalleryImageResource extends Resource
 {
     protected static ?string $model = GalleryImage::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|UnitEnum|null $navigationGroup = 'Website';
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
+    protected static ?int $navigationSort = 2;
+
 
     public static function form(Schema $schema): Schema
     {

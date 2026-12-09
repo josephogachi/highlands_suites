@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Rooms;
 
+use UnitEnum;
 use App\Filament\Resources\Rooms\Pages\CreateRoom;
 use App\Filament\Resources\Rooms\Pages\EditRoom;
 use App\Filament\Resources\Rooms\Pages\ListRooms;
@@ -18,7 +19,10 @@ class RoomResource extends Resource
 {
     protected static ?string $model = Room::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|UnitEnum|null $navigationGroup = 'Reservations';
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHomeModern;
+    protected static ?int $navigationSort = 2;
+
 
     protected static ?string $recordTitleAttribute = 'php artisan make:filament-resource Promotion --generate';
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PaymentSettings;
 
+use UnitEnum;
 use App\Filament\Resources\PaymentSettings\Pages\CreatePaymentSetting;
 use App\Filament\Resources\PaymentSettings\Pages\EditPaymentSetting;
 use App\Filament\Resources\PaymentSettings\Pages\ListPaymentSettings;
@@ -18,7 +19,10 @@ class PaymentSettingResource extends Resource
 {
     protected static ?string $model = PaymentSetting::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
+    protected static ?int $navigationSort = 1;
+
 
     public static function form(Schema $schema): Schema
     {
@@ -44,5 +48,10 @@ class PaymentSettingResource extends Resource
             'create' => CreatePaymentSetting::route('/create'),
             'edit' => EditPaymentSetting::route('/{record}/edit'),
         ];
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
     }
 }
