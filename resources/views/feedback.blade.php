@@ -40,7 +40,7 @@
     <label>What did you like most about your stay?<textarea name="liked" rows="3">{{ old('liked') }}</textarea></label>
     <label>What can we do better?<textarea name="improve" rows="3">{{ old('improve') }}</textarea></label>
     <label class="chk"><input type="checkbox" name="contact_me" value="1" @checked(old('contact_me'))> I would like to be contacted regarding my feedback.</label>
-    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="text" name="hs_extra" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn btn-dark">Send feedback</button>
   </form>
   @endif
