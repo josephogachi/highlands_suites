@@ -20,7 +20,7 @@ class PromotionForm
             TextInput::make('url')->label('Link')->helperText('Where the card goes. Use #search to scroll to the booking form.'),
             FileUpload::make('image')->image()->disk('public')->directory('promotions'),
             TextInput::make('sort_order')->label('Order')->numeric()->default(0)->helperText('Lower numbers show first.'),
-            Toggle::make('popup')->label('Also show as a pop-up on the home page')->helperText('Only the first pop-up offer in the list is shown.'),
+            Toggle::make('popup')->label('Also show as a pop-up on the home page')->helperText('Shown once to each visitor, after they scroll down or stay about 25 seconds. Only the first pop-up offer in the list is used.'),
             Toggle::make('active')->label('Show on website')->default(true),
         ]);
     }
