@@ -5,15 +5,15 @@
 // Safe to run again.
 
 $map = [
-    'Bookings/BookingResource.php'              => ['Reservations', 'OutlinedCalendarDays', 1],
-    'Rooms/RoomResource.php'                    => ['Reservations', 'OutlinedHomeModern', 2],
-    'Reviews/ReviewResource.php'                => ['Guests', 'OutlinedStar', 1],
-    'Enquiries/EnquiryResource.php'             => ['Guests', 'OutlinedChatBubbleLeftRight', 2],
-    'Promotions/PromotionResource.php'          => ['Website', 'OutlinedMegaphone', 1],
-    'GalleryImages/GalleryImageResource.php'    => ['Website', 'OutlinedPhoto', 2],
-    'Destinations/DestinationResource.php'      => ['Website', 'OutlinedMapPin', 3],
-    'Clients/ClientResource.php'                => ['Website', 'OutlinedBuildingOffice', 4],
-    'Channels/ChannelResource.php'              => ['Website', 'OutlinedGlobeAlt', 5],
+    'Bookings/BookingResource.php'               => ['Reservations', 'OutlinedCalendarDays', 1],
+    'Rooms/RoomResource.php'                     => ['Reservations', 'OutlinedHomeModern', 2],
+    'Reviews/ReviewResource.php'                 => ['Guests', 'OutlinedStar', 1],
+    'Enquiries/EnquiryResource.php'              => ['Guests', 'OutlinedChatBubbleLeftRight', 2],
+    'Promotions/PromotionResource.php'           => ['Website', 'OutlinedMegaphone', 1],
+    'GalleryImages/GalleryImageResource.php'     => ['Website', 'OutlinedPhoto', 2],
+    'Destinations/DestinationResource.php'       => ['Website', 'OutlinedMapPin', 3],
+    'Clients/ClientResource.php'                 => ['Website', 'OutlinedBuildingOffice', 4],
+    'Channels/ChannelResource.php'               => ['Website', 'OutlinedGlobeAlt', 5],
     'PaymentSettings/PaymentSettingResource.php' => ['Settings', 'OutlinedCreditCard', 1],
 ];
 
