@@ -3,17 +3,18 @@
 namespace App\Filament\Resources\PaymentSettings\Pages;
 
 use App\Filament\Resources\PaymentSettings\PaymentSettingResource;
-use Filament\Actions\CreateAction;
+use App\Models\PaymentSetting;
 use Filament\Resources\Pages\ListRecords;
 
 class ListPaymentSettings extends ListRecords
 {
     protected static string $resource = PaymentSettingResource::class;
 
-    protected function getHeaderActions(): array
+    // There is only one settings record, so go straight to it.
+    public function mount(): void
     {
-        return [
-            CreateAction::make(),
-        ];
+        $this->redirect(PaymentSettingResource::getUrl('edit', [
+            'record' => PaymentSetting::firstOrCreate(['id' => 1]),
+        ]));
     }
 }
