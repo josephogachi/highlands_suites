@@ -26,7 +26,7 @@ class ReviewController extends Controller
         $data = $request->validate($rules, ['overall_rating.required' => 'Please rate your overall stay.']);
 
         // Bots fill the hidden field; they get the same thank-you and nothing is saved.
-        if (! $request->filled('website')) {
+        if (! $request->filled('hs_extra')) {
             $review = Review::create($data + ['contact_me' => $request->boolean('contact_me')]);
             $label = [4 => 'Excellent', 3 => 'Good', 2 => 'Fair', 1 => 'Poor'][$data['overall_rating']];
             AdminAlert::send('New guest feedback', 'Overall stay: '.$label.($review->contact_me ? '. The guest would like to be contacted.' : '.'),
