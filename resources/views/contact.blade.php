@@ -30,7 +30,7 @@
       <label>Email<input type="email" name="email" value="{{ old('email') }}" required>@error('email')<small>{{ $message }}</small>@enderror</label>
       <label>Phone (optional)<input name="phone" value="{{ old('phone') }}"></label>
       <label>Message<textarea name="message" rows="5" required>{{ old('message') }}</textarea>@error('message')<small>{{ $message }}</small>@enderror</label>
-      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="text" name="hs_extra" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn btn-dark">Send</button>
     </form>
   </div>
