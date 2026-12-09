@@ -137,14 +137,14 @@
 
 @php $popup = $promotions->firstWhere('popup', true); @endphp
 @if ($popup)
-<dialog class="promo-pop" id="promo-pop" data-id="{{ $popup->id }}" aria-labelledby="pp-title">
-  <button type="button" class="lb-close pp-close" data-close aria-label="Close offer">&times;</button>
+<aside class="promo-card {{ $popup->image ? '' : 'noimg' }}" id="promo-card" data-id="{{ $popup->id }}" aria-labelledby="pp-title" hidden>
+  <button type="button" class="pp-x" data-close aria-label="Close offer">&times;</button>
   @if ($popup->image)<img src="{{ $img($popup->image) }}" alt="">@endif
   <div class="pp-body">
     <h2 id="pp-title">{{ $popup->title }}</h2>
     @if ($popup->tagline)<p>{{ $popup->tagline }}</p>@endif
-    <a class="btn" href="{{ $popup->url ?: '#search' }}" data-close>View offer</a>
+    <a class="btn btn-sm" href="{{ $popup->url ?: '#search' }}" data-close>View offer</a>
   </div>
-</dialog>
+</aside>
 @endif
 @endsection
