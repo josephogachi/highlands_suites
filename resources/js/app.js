@@ -94,17 +94,48 @@
     try { localStorage.setItem('hs_cookie', '1'); } catch (e) {}
   });
 
-  // Promotion pop-up: appears after a few seconds, then not again for a week.
-  var pop = document.getElementById('promo-pop');
-  if (pop) {
-    var key = 'hs_promo_' + pop.dataset.id, last = 0;
-    try { last = +localStorage.getItem(key) || 0; } catch (e) {}
-    if (Date.now() - last > 6048e5) setTimeout(function () {
-      if (!document.querySelector('dialog[open]')) pop.showModal();
-    }, 5000);
-    pop.querySelectorAll('[data-close]').forEach(function (el) { el.addEventListener('click', function () { pop.close(); }); });
-    pop.addEventListener('click', function (e) { if (e.target === pop) pop.close(); });
-    pop.addEventListener('close', function () { try { localStorage.setItem(key, Date.now()); } catch (e) {} });
+  // Promotion card: shown once per visitor, never straight away. It appears after the visitor has
+  // scrolled a good way down the page or has been here about 25 seconds, and waits until the cookie
+  // notice is out of the way. It never takes over the screen.
+  var promo = document.getElementById('promo-card');
+  if (promo) {
+    var pkey = 'hs_promo_seen_' + promo.dataset.id, already = false;
+    try { already = !!localStorage.getItem(pkey); } catch (e) {}
+    try { already = already || !!sessionStorage.getItem(pkey); } catch (e) {}
+
+    if (!already) {
+      var shown = false;
+      var whenClear = function (go) {
+        if (!body.classList.contains('cookie-open')) return go();
+        var wait = setInterval(function () {
+          if (!body.classList.contains('cookie-open')) { clearInterval(wait); go(); }
+        }, 1000);
+      };
+      var showPromo = function () {
+        if (shown) return;
+        shown = true;
+        whenClear(function () {
+          promo.hidden = false;
+          requestAnimationFrame(function () { promo.classList.add('in'); });
+          body.classList.add('promo-open');
+          try { localStorage.setItem(pkey, '1'); } catch (e) {}
+          try { sessionStorage.setItem(pkey, '1'); } catch (e) {}
+        });
+      };
+      var hidePromo = function () { promo.classList.remove('in'); body.classList.remove('promo-open'); setTimeout(function () { promo.hidden = true; }, 450); };
+
+      setTimeout(showPromo, 25000);
+      window.addEventListener('scroll', function onScroll() {
+        var d = document.documentElement;
+        if ((window.scrollY + window.innerHeight) / d.scrollHeight > 0.4) {
+          window.removeEventListener('scroll', onScroll);
+          setTimeout(showPromo, 1500);
+        }
+      }, { passive: true });
+
+      promo.querySelectorAll('[data-close]').forEach(function (el) { el.addEventListener('click', hidePromo); });
+      promo.addEventListener('keydown', function (e) { if (e.key === 'Escape') hidePromo(); });
+    }
   }
 
   // Pause controls for moving content.
