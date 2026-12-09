@@ -7,7 +7,10 @@ use App\Models\Review;
 use App\Models\Room;
 use BackedEnum;
 use Carbon\Carbon;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
@@ -50,16 +53,29 @@ class Reports extends Page
     protected function getHeaderActions(): array
     {
         return [
+            ActionGroup::make([
+                Action::make('pdfFull')->label('Full report')->action(fn () => $this->pdf('full')),
+                Action::make('pdfPayments')->label('Payments and sales')->action(fn () => $this->pdf('payments')),
+                Action::make('pdfRooms')->label('Room performance')->action(fn () => $this->pdf('rooms')),
+                Action::make('pdfReviews')->label('Guest reviews')->action(fn () => $this->pdf('reviews')),
+                Action::make('pdfBookings')->label('Bookings list')->action(fn () => $this->pdf('bookings')),
+            ])->label('Download PDF')->icon('heroicon-o-document-arrow-down')->button(),
+
             Action::make('export')->label('Export bookings (CSV)')->icon('heroicon-o-arrow-down-tray')
                 ->action(fn () => $this->exportBookings()),
         ];
     }
 
+    private function bookingsInRange(Carbon $from, Carbon $to)
+    {
+        return Booking::with('room')->where('checkin', '<=', $to->toDateString())->where('checkout', '>', $from->toDateString())
+            ->orderBy('checkin')->get();
+    }
+
     public function exportBookings()
     {
         [$from, $to] = $this->range();
-        $rows = Booking::with('room')->where('checkin', '<=', $to->toDateString())->where('checkout', '>', $from->toDateString())
-            ->orderBy('checkin')->get();
+        $rows = $this->bookingsInRange($from, $to);
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
@@ -70,6 +86,40 @@ class Reports extends Page
             }
             fclose($out);
         }, 'bookings-'.$this->from.'-to-'.$this->to.'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    // Builds a formatted PDF. $type is full, payments, rooms, reviews or bookings.
+    public function pdf(string $type)
+    {
+        [$from, $to] = $this->range();
+
+        $logo = null;
+        $logoPath = public_path('images/logo.png');
+        if (is_file($logoPath)) {
+            $logo = 'data:image/png;base64,'.base64_encode(file_get_contents($logoPath));
+        }
+
+        $html = view('pdf.report', [
+            'r' => $this->report(), 'type' => $type, 'from' => $from, 'to' => $to, 'hotel' => config('hotel'), 'logo' => $logo,
+            'bookings' => $type === 'bookings' ? $this->bookingsInRange($from, $to) : collect(),
+        ])->render();
+
+        $options = new Options();
+        $options->set('defaultFont', 'DejaVu Sans');
+        $options->set('isRemoteEnabled', false);
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html, 'UTF-8');
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        $dompdf->getCanvas()->page_text(500, 818, 'Page {PAGE_NUM} of {PAGE_COUNT}', $dompdf->getFontMetrics()->getFont('DejaVu Sans'), 8, [0.42, 0.37, 0.35]);
+
+        $name = 'highlands-suites-'.$type.'-'.$from->toDateString().'-to-'.$to->toDateString().'.pdf';
+
+        return response()->streamDownload(function () use ($dompdf) {
+            echo $dompdf->output();
+        }, $name, ['Content-Type' => 'application/pdf']);
     }
 
     private function range(): array
@@ -129,6 +179,7 @@ class Reports extends Page
         $five = ['room' => 'Room comfort and cleanliness', 'food' => 'Food and dining', 'service' => 'Customer service',
                  'wifi' => 'Wifi and connectivity', 'location' => 'Location and accessibility', 'value' => 'Value for money'];
         $four = ['checkout' => 'Check-out process', 'staff' => 'Staff', 'overall' => 'Overall stay'];
+        $comments = $reviews->sortByDesc('created_at')->filter(fn ($r) => $r->liked || $r->improve);
 
         return [
             'cash' => $paid->sum('total'), 'cashCount' => $paid->count(), 'byMethod' => $byMethod,
@@ -137,10 +188,12 @@ class Reports extends Page
             'refundsDue' => Booking::where('status', 'cancelled')->where('payment_status', 'paid')->get(['total']),
             'rooms' => $rooms, 'occupancy' => $availAll ? round($nightsAll / $availAll * 100) : 0, 'nightsSold' => $nightsAll,
             'reviewCount' => $reviews->count(),
-            'five' => collect($five)->map(fn ($label, $k) => ['label' => $label, 'avg' => $avg($k.'_rating')])->values(),            'four' => collect($four)->map(fn ($label, $k) => ['label' => $label, 'avg' => $avg($k.'_rating')])->values(),
+            'five' => collect($five)->map(fn ($label, $k) => ['label' => $label, 'avg' => $avg($k.'_rating')])->values(),
+            'four' => collect($four)->map(fn ($label, $k) => ['label' => $label, 'avg' => $avg($k.'_rating')])->values(),
             'overall' => collect([4 => 'Excellent', 3 => 'Good', 2 => 'Fair', 1 => 'Poor'])->map(fn ($l, $v) => ['label' => $l, 'count' => $reviews->where('overall_rating', $v)->count()])->values(),
             'wantContact' => $reviews->where('contact_me', true)->count(),
-            'comments' => $reviews->sortByDesc('created_at')->filter(fn ($r) => $r->liked || $r->improve)->take(8),
+            'comments' => $comments->take(8),
+            'commentsAll' => $comments,
         ];
     }
 }
