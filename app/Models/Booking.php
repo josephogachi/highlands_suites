@@ -23,7 +23,7 @@ class Booking extends Model
     {
         if ($this->payment_status === 'paid') return;
 
-        $this->update(['payment_status' => 'paid', 'status' => 'confirmed', 'payment_method' => $method]);
+        $this->update(['payment_status' => 'paid', 'status' => 'confirmed', 'payment_method' => $method, 'paid_at' => now()]);
         $this->sendMail('confirmed');
         AdminAlert::send('Payment received '.$this->reference, 'KES '.number_format($this->total).' by '.$method, url("/admin/bookings/{$this->id}/edit"), 'success');
     }
