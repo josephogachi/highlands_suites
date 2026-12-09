@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Mail\BookingMail;
+use App\Support\AdminAlert;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,7 @@ class Booking extends Model
 
         $this->update(['payment_status' => 'paid', 'status' => 'confirmed', 'payment_method' => $method]);
         $this->sendMail('confirmed');
+        AdminAlert::send('Payment received '.$this->reference, 'KES '.number_format($this->total).' by '.$method, url("/admin/bookings/{$this->id}/edit"), 'success');
     }
 
     public function cancel(): void
@@ -32,6 +34,7 @@ class Booking extends Model
 
         $this->update(['status' => 'cancelled']);
         $this->sendMail('cancelled', true);
+        AdminAlert::send('Booking cancelled '.$this->reference, $this->name.' cancelled. Payment: '.$this->payment_status.'.', url("/admin/bookings/{$this->id}/edit"), 'warning');
     }
 
     // Email problems are logged, never shown to the guest.
