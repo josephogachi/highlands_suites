@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class PaymentSettingResource extends Resource
@@ -49,13 +50,24 @@ class PaymentSettingResource extends Resource
         ];
     }
 
+    // Only the payment owner can see or open this screen. Other admins get a 403.
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->can_manage_payments;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
     // There is only one settings record, so nobody can add a second.
     public static function canCreate(): bool
     {
         return false;
     }
 
-    // The sidebar link opens the settings form directly, and creates the record if it is missing.
+    // The sidebar link opens the settings form directly.
     public static function getNavigationUrl(): string
     {
         $record = PaymentSetting::firstOrCreate(['id' => 1]);
