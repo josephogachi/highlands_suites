@@ -46,7 +46,7 @@ class PageController extends Controller
         ]);
 
         // Bots fill the hidden field; they get the same thank-you and nothing is saved.
-        if (! $request->filled('website')) {
+        if (! $request->filled('hs_extra')) {
             $enquiry = Enquiry::create($data);
             AdminAlert::send('New enquiry from '.$data['name'], \Illuminate\Support\Str::limit($data['message'], 90), url("/admin/enquiries/{$enquiry->id}/edit"));
 
