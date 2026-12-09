@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\PaymentSettings;
 
-use UnitEnum;
 use App\Filament\Resources\PaymentSettings\Pages\CreatePaymentSetting;
 use App\Filament\Resources\PaymentSettings\Pages\EditPaymentSetting;
 use App\Filament\Resources\PaymentSettings\Pages\ListPaymentSettings;
@@ -14,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class PaymentSettingResource extends Resource
 {
@@ -22,7 +22,6 @@ class PaymentSettingResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Settings';
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCreditCard;
     protected static ?int $navigationSort = 1;
-
 
     public static function form(Schema $schema): Schema
     {
@@ -50,8 +49,17 @@ class PaymentSettingResource extends Resource
         ];
     }
 
+    // There is only one settings record, so nobody can add a second.
     public static function canCreate(): bool
     {
         return false;
+    }
+
+    // The sidebar link opens the settings form directly, and creates the record if it is missing.
+    public static function getNavigationUrl(): string
+    {
+        $record = PaymentSetting::firstOrCreate(['id' => 1]);
+
+        return static::getUrl('edit', ['record' => $record]);
     }
 }
