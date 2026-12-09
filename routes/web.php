@@ -41,6 +41,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/book', [BookingController::class, 'search'])->name('book.search');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/confirm-password', [AuthController::class, 'confirmForm'])->name('password.confirm');
+    Route::post('/confirm-password', [AuthController::class, 'confirm'])->middleware('throttle:6,1')->name('password.confirm.post');
     Route::get('/account', [AuthController::class, 'account'])->name('account');
     Route::get('/staff/feedback-qr', [ReviewController::class, 'qr'])->name('feedback.qr');
 
