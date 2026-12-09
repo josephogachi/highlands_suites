@@ -22,7 +22,7 @@ Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
 
 // Guest feedback, reached by scanning the QR code.
 Route::get('/feedback', [ReviewController::class, 'form'])->name('feedback');
-Route::post('/feedback', [ReviewController::class, 'store'])->middleware('throttle:5,1')->name('feedback.store');
+Route::post('/feedback', [ReviewController::class, 'store'])->middleware('throttle:20,1')->name('feedback.store');
 
 // Accounts
 Route::middleware('guest')->group(function () {
