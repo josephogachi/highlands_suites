@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Support\AdminAlert;
 use App\Models\PaymentSetting;
 use App\Models\Room;
 use Illuminate\Http\Request;
@@ -69,6 +70,7 @@ class BookingController extends Controller
         }
 
         $booking->sendMail('received');
+        AdminAlert::send('New booking '.$booking->reference, $room->name.', '.$booking->checkin->format('j M').' to '.$booking->checkout->format('j M').', KES '.number_format($booking->total), url("/admin/bookings/{$booking->id}/edit"));
 
         try {
             Mail::raw("New booking {$booking->reference}: {$room->name}, {$booking->checkin->toDateString()} to {$booking->checkout->toDateString()}, {$booking->guests} guests.\n{$booking->name} {$booking->email} {$booking->phone}", fn ($m) => $m
