@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\MpesaController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PayPalController;
@@ -16,6 +17,8 @@ Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::post('/contact', [PageController::class, 'sendContact'])->middleware('throttle:5,1')->name('contact.send');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
+Route::get('/amenities/{slug}', [PageController::class, 'amenity'])->name('amenity');
+Route::post('/amenities/{slug}/request', [FacilityController::class, 'store'])->middleware('throttle:10,1')->name('amenity.request');
 Route::get('/rooms/{slug}', [PageController::class, 'room'])->name('room');
 Route::get('/robots.txt', [PageController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
