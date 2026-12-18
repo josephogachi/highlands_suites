@@ -67,9 +67,3 @@ Route::middleware('auth')->group(function () {
 Route::post('/webhooks/stripe', [PaymentController::class, 'stripeWebhook'])->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.stripe');
 Route::post('/webhooks/mpesa/{token}', [MpesaController::class, 'callback'])->withoutMiddleware([PreventRequestForgery::class])->name('webhooks.mpesa');
 
-// Email marketing: open and click tracking, unsubscribe, and the web trigger for the sender.
-Route::get('/o/{token}.gif', [TrackingController::class, 'open'])->name('track.open');
-Route::get('/c/{token}', [TrackingController::class, 'click'])->name('track.click');
-Route::get('/unsubscribe/{token}', [TrackingController::class, 'unsubscribeForm'])->name('unsubscribe');
-Route::post('/unsubscribe/{token}', [TrackingController::class, 'unsubscribe'])->withoutMiddleware([PreventRequestForgery::class])->name('unsubscribe.post');
-Route::get('/marketing/run/{token}', [TrackingController::class, 'run'])->name('marketing.run');
