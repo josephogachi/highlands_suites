@@ -13,6 +13,11 @@ class BookingStats extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
 
+    public static function canView(): bool
+    {
+        return auth()->user()?->hasSection('reports') ?? false;
+    }
+
     protected function getStats(): array
     {
         $today = today()->toDateString();
