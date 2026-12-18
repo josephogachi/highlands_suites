@@ -11,6 +11,11 @@ use Filament\Widgets\TableWidget;
 class LatestBookings extends TableWidget
 {
     protected static ?int $sort = 3;
+
+    public static function canView(): bool
+    {
+        return auth()->user()?->hasSection('bookings') ?? false;
+    }
     protected int|string|array $columnSpan = 'full';
 
     public function table(Table $table): Table
