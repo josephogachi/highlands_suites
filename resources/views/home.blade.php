@@ -1,6 +1,26 @@
 @extends('layouts.app')
 
 @section('content')
+<style>
+/* pool video: hero height, stays put while the next sections slide over it */
+.pool-wrap{--ph:clamp(460px,76vh,720px);height:calc(var(--ph) * 2);margin-bottom:calc(var(--ph) * -1)}
+.pool{position:sticky;top:68px;width:100%;height:var(--ph);overflow:hidden}
+.pool .pool-video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7}
+.pool-wrap .pool{background-color:var(--teal);background-image:none}
+.pool-wrap ~ section{position:relative;z-index:2}
+.pool-wrap ~ .sec:not(.sec-tint){background:#fff}
+@media(max-width:820px){.pool-wrap{--ph:75vw}}
+/* room cards: a bit larger (3 across on desktop) */
+@media(min-width:1001px){.rail .rcard{flex-basis:calc((100% - 2.5rem)/3)}}
+@media(max-width:820px){.rail .rcard{flex-basis:86%}}
+.rcard h3{font-size:1.2rem}
+/* client logos: full colour and larger */
+.marquee-track{animation-duration:56s}
+.marquee-track li{width:280px;height:150px;margin:0 1.25rem}
+.marquee-track li img{width:100%;height:100%;max-height:130px;object-fit:contain;filter:none;opacity:1}
+@media(max-width:820px){.marquee-track li{width:200px;height:110px;margin:0 .9rem}.marquee-track li img{max-height:96px}}
+</style>
+
 <section class="hero">
   <video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" @if(file_exists(public_path('images/hero-poster.jpg'))) poster="{{ asset('images/hero-poster.jpg') }}" @endif>
     <source src="{{ asset('video/hero.mp4') }}" type="video/mp4">
@@ -9,7 +29,7 @@
   <button type="button" class="pause-btn" data-pause="video" aria-label="Pause background video">Pause</button>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <h1>Your own apartment, with a hotel downstairs.</h1>
+      <h1>Fully furnished. Fully serviced. Your home in Kilimani.</h1>
       <p>Furnished, serviced apartments with a rooftop pool, sky lounge, gym and restaurant.</p>
       <a href="#search" class="btn">Check availability</a>
     </div>
@@ -36,11 +56,12 @@
   <div class="wrap">
     <h2>Our amenities</h2>
     <div class="amen-grid">
-      @foreach ($hotel['amenities'] as $a)
-        @php $has = file_exists(public_path('images/amenities/'.$a['image'])); @endphp
-        <figure class="amen {{ $has ? '' : 'empty' }}">
-          @if ($has)<img src="{{ asset('images/amenities/'.$a['image']) }}" alt="{{ $a['name'] }}" loading="lazy">@endif
-          <figcaption>{{ $a['name'] }}</figcaption>
+      @foreach ($amenities as $a)
+        @php $cardImg = $a->coverUrl(); @endphp
+        <figure class="amen {{ $cardImg ? '' : 'empty' }}">
+          @if ($cardImg)<img src="{{ $cardImg }}" alt="{{ $a->name }}" loading="lazy">@endif
+          <figcaption>{{ $a->name }}</figcaption>
+          <a href="{{ route('amenity', $a->slug) }}" style="position:absolute;inset:0;z-index:2" aria-label="{{ $a->name }}: see details"></a>
         </figure>
       @endforeach
     </div>
@@ -83,7 +104,14 @@
 </section>
 
 <section class="pool-wrap" aria-label="Rooftop swimming pool">
-  <div class="pool" @if(file_exists(public_path('images/pool.jpg'))) style="background-image:url('{{ asset('images/pool.jpg') }}')" @endif></div>
+  <div class="pool" @if(! file_exists(public_path('video/pool.mp4')) && file_exists(public_path('images/pool.jpg'))) style="background-image:url('{{ asset('images/pool.jpg') }}')" @endif>
+    @if(file_exists(public_path('video/pool.mp4')))
+      <video class="pool-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true"
+        @if(file_exists(public_path('images/pool.jpg'))) poster="{{ asset('images/pool.jpg') }}" @endif>
+        <source src="{{ asset('video/pool.mp4') }}" type="video/mp4">
+      </video>
+    @endif
+  </div>
 </section>
 
 <section class="sec over" id="clients">
